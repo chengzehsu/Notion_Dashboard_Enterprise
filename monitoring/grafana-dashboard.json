@@ -1,0 +1,352 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Tesla Dashboard - Business Analytics Monitoring",
+    "tags": ["tesla", "business", "notion", "dashboard"],
+    "style": "dark",
+    "timezone": "browser",
+    "refresh": "30s",
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "系統健康狀態",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "up{job=\"tesla-dashboard\"}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "red",
+                  "value": 0
+                },
+                {
+                  "color": "green", 
+                  "value": 1
+                }
+              ]
+            },
+            "mappings": [
+              {
+                "options": {
+                  "0": {
+                    "text": "DOWN"
+                  },
+                  "1": {
+                    "text": "UP"
+                  }
+                },
+                "type": "value"
+              }
+            ]
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": 2,
+        "title": "Notion API 延遲",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "avg(notion_api_latency_ms)",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ms",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "yellow",
+                  "value": 1000
+                },
+                {
+                  "color": "red",
+                  "value": 2000
+                }
+              ]
+            }
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 6,
+          "y": 0
+        }
+      },
+      {
+        "id": 3,
+        "title": "記憶體使用率",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "memory_usage_percentage",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "yellow",
+                  "value": 70
+                },
+                {
+                  "color": "red",
+                  "value": 90
+                }
+              ]
+            }
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 12,
+          "y": 0
+        }
+      },
+      {
+        "id": 4,
+        "title": "圖表渲染時間",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "avg(chart_render_time_ms)",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ms",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "yellow",
+                  "value": 500
+                },
+                {
+                  "color": "red",
+                  "value": 1000
+                }
+              ]
+            }
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 18,
+          "y": 0
+        }
+      },
+      {
+        "id": 5,
+        "title": "API 回應時間趨勢",
+        "type": "timeseries",
+        "targets": [
+          {
+            "expr": "api_response_time_ms{endpoint=\"notion-proxy\"}",
+            "refId": "A",
+            "legendFormat": "Notion API"
+          },
+          {
+            "expr": "api_response_time_ms{endpoint=\"health\"}",
+            "refId": "B",
+            "legendFormat": "Health Check"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ms",
+            "color": {
+              "mode": "palette-classic"
+            }
+          }
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 4
+        }
+      },
+      {
+        "id": 6,
+        "title": "錯誤率",
+        "type": "timeseries",
+        "targets": [
+          {
+            "expr": "rate(http_requests_total{status=~\"5..\"}[5m]) / rate(http_requests_total[5m])",
+            "refId": "A",
+            "legendFormat": "5xx Error Rate"
+          },
+          {
+            "expr": "rate(http_requests_total{status=~\"4..\"}[5m]) / rate(http_requests_total[5m])",
+            "refId": "B",
+            "legendFormat": "4xx Error Rate"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percentunit",
+            "color": {
+              "mode": "palette-classic"
+            }
+          }
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 4
+        }
+      },
+      {
+        "id": 7,
+        "title": "Core Web Vitals",
+        "type": "timeseries",
+        "targets": [
+          {
+            "expr": "web_vitals_lcp_ms",
+            "refId": "A",
+            "legendFormat": "LCP (Largest Contentful Paint)"
+          },
+          {
+            "expr": "web_vitals_fid_ms",
+            "refId": "B", 
+            "legendFormat": "FID (First Input Delay)"
+          },
+          {
+            "expr": "web_vitals_cls",
+            "refId": "C",
+            "legendFormat": "CLS (Cumulative Layout Shift)"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ms",
+            "color": {
+              "mode": "palette-classic"
+            }
+          }
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 24,
+          "x": 0,
+          "y": 12
+        }
+      },
+      {
+        "id": 8,
+        "title": "業務指標概覽",
+        "type": "table",
+        "targets": [
+          {
+            "expr": "business_metrics_total_projects",
+            "refId": "A",
+            "legendFormat": "總專案數"
+          },
+          {
+            "expr": "business_metrics_active_deals",
+            "refId": "B",
+            "legendFormat": "進行中交易"
+          },
+          {
+            "expr": "business_metrics_conversion_rate",
+            "refId": "C",
+            "legendFormat": "轉化率"
+          }
+        ],
+        "gridPos": {
+          "h": 6,
+          "w": 12,
+          "x": 0,
+          "y": 20
+        }
+      },
+      {
+        "id": 9,
+        "title": "資料庫連接狀態",
+        "type": "table",
+        "targets": [
+          {
+            "expr": "database_connection_status{database=\"projects\"}",
+            "refId": "A",
+            "legendFormat": "專案資料庫"
+          },
+          {
+            "expr": "database_connection_status{database=\"accounts\"}",
+            "refId": "B",
+            "legendFormat": "客戶資料庫"
+          },
+          {
+            "expr": "database_connection_status{database=\"activities\"}",
+            "refId": "C",
+            "legendFormat": "業務推進"
+          },
+          {
+            "expr": "database_connection_status{database=\"contacts\"}",
+            "refId": "D",
+            "legendFormat": "聯絡人"
+          },
+          {
+            "expr": "database_connection_status{database=\"payments\"}",
+            "refId": "E",
+            "legendFormat": "款項進度"
+          }
+        ],
+        "gridPos": {
+          "h": 6,
+          "w": 12,
+          "x": 12,
+          "y": 20
+        }
+      }
+    ]
+  }
+}

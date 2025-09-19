@@ -1,0 +1,816 @@
+/**
+ * Tesla Animation System CSS
+ * GPU-accelerated animations with performance monitoring
+ */
+
+/* Base motion classes */
+.tesla-motion {
+  transform: translateZ(0); /* Force GPU layer */
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+.tesla-motion-reduced {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Tesla Card Animations */
+.tesla-motion[data-tesla-motion="teslaCard"] {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tesla-motion-hover {
+  transform: translateY(-2px) scale(1.02) translateZ(0);
+  box-shadow: 
+    0 0 40px hsl(var(--tesla-electric-blue) / 0.3),
+    0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.tesla-motion-tap {
+  transform: scale(0.98) translateZ(0);
+  transition-duration: 0.1s;
+}
+
+/* Entrance Animations */
+@keyframes tesla-entrance {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95) rotateX(5deg) translateZ(0);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0deg) translateZ(0);
+    filter: blur(0px);
+  }
+}
+
+.tesla-animate-entrance {
+  animation: tesla-entrance 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+/* Tesla Glow Animations */
+@keyframes tesla-glow {
+  0% {
+    box-shadow: 0 0 20px hsl(var(--tesla-electric-blue) / 0.2);
+  }
+  50% {
+    box-shadow: 0 0 40px hsl(var(--tesla-electric-blue) / 0.4);
+  }
+  100% {
+    box-shadow: 0 0 20px hsl(var(--tesla-electric-blue) / 0.2);
+  }
+}
+
+.tesla-glow {
+  animation: tesla-glow 2s ease-in-out infinite;
+}
+
+/* Tesla Pulse */
+@keyframes tesla-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.02) translateZ(0);
+  }
+}
+
+.tesla-pulse {
+  animation: tesla-pulse 1.5s ease-in-out infinite;
+}
+
+/* Loading Animations */
+@keyframes tesla-loader {
+  0% {
+    transform: rotate(0deg) translateZ(0);
+  }
+  100% {
+    transform: rotate(360deg) translateZ(0);
+  }
+}
+
+.tesla-loader {
+  animation: tesla-loader 1s linear infinite;
+}
+
+/* Chart Animations */
+.tesla-chart-container {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Bar Chart Animation */
+@keyframes tesla-chart-bar {
+  0% {
+    transform: scaleY(0) translateZ(0);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(1) translateZ(0);
+    transform-origin: bottom;
+  }
+}
+
+.tesla-chart-animate.tesla-chart-bar [data-bar],
+.tesla-chart-animate.tesla-chart-bar .recharts-bar-rectangle {
+  animation: tesla-chart-bar 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.tesla-chart-animate.tesla-chart-bar [data-bar]:nth-child(2),
+.tesla-chart-animate.tesla-chart-bar .recharts-bar-rectangle:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.tesla-chart-animate.tesla-chart-bar [data-bar]:nth-child(3),
+.tesla-chart-animate.tesla-chart-bar .recharts-bar-rectangle:nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+.tesla-chart-animate.tesla-chart-bar [data-bar]:nth-child(4),
+.tesla-chart-animate.tesla-chart-bar .recharts-bar-rectangle:nth-child(4) {
+  animation-delay: 0.3s;
+}
+
+/* Line Chart Animation */
+@keyframes tesla-chart-line {
+  0% {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+  }
+  100% {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 0;
+  }
+}
+
+.tesla-chart-animate.tesla-chart-line .recharts-line-curve,
+.tesla-chart-animate.tesla-chart-line [data-line] {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: tesla-chart-line 1.5s ease-in-out forwards;
+}
+
+/* Pie Chart Animation */
+@keyframes tesla-chart-pie {
+  0% {
+    transform: scale(0) rotate(-90deg) translateZ(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) rotate(0deg) translateZ(0);
+    opacity: 1;
+  }
+}
+
+.tesla-chart-animate.tesla-chart-pie .recharts-pie-sector,
+.tesla-chart-animate.tesla-chart-pie [data-pie] {
+  transform-origin: center;
+  animation: tesla-chart-pie 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Area Chart Animation */
+@keyframes tesla-chart-area {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scaleY(0) translateZ(0);
+    transform-origin: bottom;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1) translateZ(0);
+    transform-origin: bottom;
+  }
+}
+
+.tesla-chart-animate.tesla-chart-area .recharts-area-area,
+.tesla-chart-animate.tesla-chart-area [data-area] {
+  animation: tesla-chart-area 1s ease-out forwards;
+}
+
+/* Success/Error Animations */
+@keyframes tesla-success {
+  0% {
+    transform: scale(0) rotate(-180deg) translateZ(0);
+  }
+  60% {
+    transform: scale(1.1) rotate(10deg) translateZ(0);
+  }
+  100% {
+    transform: scale(1) rotate(0deg) translateZ(0);
+  }
+}
+
+.tesla-success {
+  animation: tesla-success 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes tesla-error {
+  0%, 20%, 40%, 60%, 80% {
+    transform: translateX(-10px) translateZ(0);
+  }
+  10%, 30%, 50%, 70%, 90% {
+    transform: translateX(10px) translateZ(0);
+  }
+  100% {
+    transform: translateX(0) translateZ(0);
+  }
+}
+
+.tesla-error {
+  animation: tesla-error 0.4s ease-in-out;
+}
+
+/* Stagger Animations */
+.tesla-stagger > * {
+  animation-delay: calc(var(--stagger-index, 0) * 0.1s);
+}
+
+/* Data Update Animation */
+@keyframes tesla-data-update {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.98) translateZ(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.01) translateZ(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+  }
+}
+
+.tesla-data-update {
+  animation: tesla-data-update 0.5s ease-in-out;
+}
+
+/* Hover Effects */
+.tesla-hover-glow:hover {
+  box-shadow: 
+    0 0 30px hsl(var(--tesla-electric-blue) / 0.4),
+    0 0 60px hsl(var(--tesla-electric-blue) / 0.2);
+  transition: box-shadow 0.3s ease;
+}
+
+.tesla-hover-lift:hover {
+  transform: translateY(-4px) translateZ(0);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tesla-hover-scale:hover {
+  transform: scale(1.02) translateZ(0);
+  transition: transform 0.3s ease;
+}
+
+/* Performance Optimizations */
+.tesla-animate-gpu {
+  transform: translateZ(0);
+  will-change: transform, opacity;
+}
+
+.tesla-animate-gpu:not(:hover):not(:focus):not(.animating) {
+  will-change: auto;
+}
+
+/* Loading States */
+.tesla-loading-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--tesla-electric-blue) / 0.1),
+    transparent
+  );
+  background-size: 200% 100%;
+  animation: tesla-shimmer 1.5s infinite;
+}
+
+@keyframes tesla-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Glow effect for loading */
+.shadow-glow {
+  box-shadow: 
+    0 0 20px hsl(var(--tesla-electric-blue) / 0.3),
+    0 0 40px hsl(var(--tesla-electric-blue) / 0.1);
+}
+
+/* Enhanced loading pulse */
+@keyframes tesla-loading-pulse {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scale(1) translateZ(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05) translateZ(0);
+  }
+}
+
+.tesla-loading-pulse {
+  animation: tesla-loading-pulse 2s ease-in-out infinite;
+}
+
+/* Responsive Animations */
+@media (max-width: 768px) {
+  .tesla-motion,
+  .tesla-chart-animate {
+    animation-duration: 0.4s !important;
+  }
+  
+  .tesla-hover-lift:hover,
+  .tesla-hover-scale:hover {
+    transform: none;
+  }
+}
+
+/* Reduced Motion Override */
+@media (prefers-reduced-motion: reduce) {
+  .tesla-motion,
+  .tesla-chart-animate,
+  .tesla-glow,
+  .tesla-pulse,
+  .tesla-loader,
+  .tesla-loading-shimmer {
+    animation: none !important;
+    transition: none !important;
+  }
+  
+  .tesla-hover-glow:hover,
+  .tesla-hover-lift:hover,
+  .tesla-hover-scale:hover {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* High Performance Mode */
+.tesla-performance-mode .tesla-motion {
+  animation-duration: 0.2s !important;
+  transition-duration: 0.2s !important;
+}
+
+.tesla-performance-mode .tesla-glow,
+.tesla-performance-mode .tesla-pulse {
+  animation: none !important;
+}
+
+/* Dark Mode Adjustments */
+@media (prefers-color-scheme: dark) {
+  .tesla-glow {
+    box-shadow: 
+      0 0 20px hsl(var(--tesla-electric-blue) / 0.3),
+      0 0 40px hsl(var(--tesla-electric-blue) / 0.1);
+  }
+  
+  .tesla-hover-glow:hover {
+    box-shadow: 
+      0 0 40px hsl(var(--tesla-electric-blue) / 0.5),
+      0 0 80px hsl(var(--tesla-electric-blue) / 0.2);
+  }
+}
+
+/* Advanced Tesla Micro-Interactions */
+
+/* Magnetic Attraction Effect */
+.tesla-magnetic {
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.tesla-magnetic:hover {
+  transform: translateY(-8px) scale(1.02) translateZ(0);
+}
+
+/* Button Ripple Effect */
+.tesla-ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.tesla-ripple::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(34, 211, 238, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.tesla-ripple:active::before {
+  width: 300px;
+  height: 300px;
+}
+
+/* Tesla Card Tilt 3D Effect */
+.tesla-tilt-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.3s ease-out;
+}
+
+.tesla-tilt-3d:hover {
+  transform: perspective(1000px) rotateX(2deg) rotateY(2deg) translateZ(20px);
+}
+
+/* Electric Current Animation */
+@keyframes tesla-electric {
+  0%, 100% {
+    box-shadow: 
+      0 0 5px #22d3ee,
+      0 0 10px #22d3ee,
+      0 0 15px #22d3ee,
+      inset 0 0 5px #22d3ee;
+  }
+  50% {
+    box-shadow: 
+      0 0 10px #22d3ee,
+      0 0 20px #22d3ee,
+      0 0 30px #22d3ee,
+      inset 0 0 10px #22d3ee;
+  }
+}
+
+.tesla-electric {
+  animation: tesla-electric 1.5s ease-in-out infinite;
+}
+
+/* Slide Reveal Animation */
+@keyframes tesla-slide-reveal {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.tesla-slide-reveal {
+  animation: tesla-slide-reveal 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Matrix Digital Rain Effect */
+@keyframes tesla-matrix {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 0% 100%;
+  }
+}
+
+.tesla-matrix {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(34, 211, 238, 0.1) 50%,
+    transparent 100%
+  );
+  background-size: 100% 200%;
+  animation: tesla-matrix 2s linear infinite;
+}
+
+/* Charging Animation */
+@keyframes tesla-charge {
+  0% {
+    background-position: 0% 0%;
+    box-shadow: 0 0 10px rgba(34, 211, 238, 0.3);
+  }
+  50% {
+    background-position: 100% 100%;
+    box-shadow: 0 0 30px rgba(34, 211, 238, 0.8);
+  }
+  100% {
+    background-position: 0% 0%;
+    box-shadow: 0 0 10px rgba(34, 211, 238, 0.3);
+  }
+}
+
+.tesla-charging {
+  background: linear-gradient(
+    45deg,
+    transparent 30%,
+    rgba(34, 211, 238, 0.2) 50%,
+    transparent 70%
+  );
+  background-size: 200% 200%;
+  animation: tesla-charging 1.5s ease-in-out infinite;
+}
+
+/* Particle System Effect */
+@keyframes tesla-particle {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100px) scale(0);
+    opacity: 0;
+  }
+}
+
+.tesla-particles::before,
+.tesla-particles::after {
+  content: '';
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #22d3ee;
+  border-radius: 50%;
+  animation: tesla-particle 2s ease-out infinite;
+}
+
+.tesla-particles::before {
+  left: 20%;
+  animation-delay: 0s;
+}
+
+.tesla-particles::after {
+  left: 80%;
+  animation-delay: 1s;
+}
+
+/* Hologram Effect */
+@keyframes tesla-hologram {
+  0%, 100% {
+    opacity: 1;
+    transform: translateZ(0);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateZ(0) scale(1.01);
+  }
+}
+
+.tesla-hologram {
+  background: linear-gradient(
+    180deg,
+    rgba(34, 211, 238, 0.1) 0%,
+    transparent 50%,
+    rgba(34, 211, 238, 0.1) 100%
+  );
+  animation: tesla-hologram 3s ease-in-out infinite;
+}
+
+/* Data Stream Animation */
+@keyframes tesla-data-stream {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100vw);
+  }
+}
+
+.tesla-data-stream {
+  position: relative;
+  overflow: hidden;
+}
+
+.tesla-data-stream::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(34, 211, 238, 0.6),
+    transparent
+  );
+  animation: tesla-data-stream 2s linear infinite;
+}
+
+/* Scan Line Effect */
+@keyframes tesla-scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100vh);
+  }
+}
+
+.tesla-scan::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #22d3ee,
+    transparent
+  );
+  animation: tesla-scan 4s linear infinite;
+  z-index: 9999;
+}
+
+/* Neural Network Animation */
+@keyframes tesla-neural {
+  0%, 100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.tesla-neural {
+  position: relative;
+}
+
+.tesla-neural::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #22d3ee,
+    transparent
+  );
+  animation: tesla-neural 2s ease-in-out infinite;
+}
+
+/* Quantum Effect */
+@keyframes tesla-quantum {
+  0%, 100% {
+    filter: blur(0px) brightness(1);
+    transform: scale(1) translateZ(0);
+  }
+  50% {
+    filter: blur(1px) brightness(1.2);
+    transform: scale(1.02) translateZ(0);
+  }
+}
+
+.tesla-quantum {
+  animation: tesla-quantum 3s ease-in-out infinite;
+}
+
+/* Energy Flow Animation */
+@keyframes tesla-energy-flow {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 100% 100%;
+  }
+}
+
+.tesla-energy-flow {
+  background: linear-gradient(
+    45deg,
+    rgba(34, 211, 238, 0.1),
+    rgba(251, 146, 60, 0.1),
+    rgba(34, 211, 238, 0.1)
+  );
+  background-size: 400% 400%;
+  animation: tesla-energy-flow 3s ease infinite;
+}
+
+/* Digital Noise Effect */
+@keyframes tesla-noise {
+  0%, 100% {
+    filter: contrast(1) brightness(1);
+  }
+  50% {
+    filter: contrast(1.1) brightness(1.1);
+  }
+}
+
+.tesla-noise {
+  position: relative;
+  animation: tesla-noise 0.1s infinite;
+}
+
+.tesla-noise::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.1'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* Stagger Animation for Lists */
+.tesla-stagger-container > * {
+  animation: tesla-slide-in-up 0.6s ease-out;
+  animation-fill-mode: both;
+}
+
+.tesla-stagger-container > *:nth-child(1) { animation-delay: 0.1s; }
+.tesla-stagger-container > *:nth-child(2) { animation-delay: 0.2s; }
+.tesla-stagger-container > *:nth-child(3) { animation-delay: 0.3s; }
+.tesla-stagger-container > *:nth-child(4) { animation-delay: 0.4s; }
+.tesla-stagger-container > *:nth-child(5) { animation-delay: 0.5s; }
+
+@keyframes tesla-slide-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Number Counter Animation */
+.tesla-counter {
+  display: inline-block;
+  overflow: hidden;
+}
+
+.tesla-counter-digit {
+  display: inline-block;
+  transition: transform 0.3s ease-in-out;
+}
+
+/* Success State Animation */
+@keyframes tesla-success-check {
+  0% {
+    stroke-dasharray: 0 100;
+  }
+  100% {
+    stroke-dasharray: 100 0;
+  }
+}
+
+.tesla-success-check {
+  animation: tesla-success-check 0.8s ease-in-out;
+}
+
+/* Loading Dots */
+@keyframes tesla-loading-dot {
+  0%, 80%, 100% {
+    transform: scale(0) translateZ(0);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1) translateZ(0);
+    opacity: 1;
+  }
+}
+
+.tesla-loading-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.tesla-loading-dots > div {
+  width: 8px;
+  height: 8px;
+  background: #22d3ee;
+  border-radius: 50%;
+  animation: tesla-loading-dot 1.4s ease-in-out infinite;
+}
+
+.tesla-loading-dots > div:nth-child(1) { animation-delay: 0s; }
+.tesla-loading-dots > div:nth-child(2) { animation-delay: 0.16s; }
+.tesla-loading-dots > div:nth-child(3) { animation-delay: 0.32s; }
+
+/* Print Mode */
+@media print {
+  .tesla-motion,
+  .tesla-glow,
+  .tesla-pulse,
+  .tesla-loader,
+  .tesla-electric,
+  .tesla-matrix,
+  .tesla-charging,
+  .tesla-hologram,
+  .tesla-quantum,
+  .tesla-energy-flow,
+  .tesla-noise {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+  }
+}

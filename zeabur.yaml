@@ -1,0 +1,95 @@
+name: notion-dashboard
+region: tokyo
+
+services:
+  - name: notion-dashboard
+    source:
+      git:
+        # GitHub 儲存庫地址 - 請更新為實際的 repo URL
+        repo: https://github.com/username/notion-dashboard.git
+        branch: main
+    
+    # Next.js 14 建置配置
+    build:
+      buildCommand: npm ci && npm run build
+      outputDir: .next
+      installCommand: npm ci
+    
+    # 應用程式配置
+    runtime:
+      node:
+        version: '18'
+    
+    # 環境變數配置
+    env:
+      # 基本環境設定
+      - name: NODE_ENV
+        value: production
+      
+      # Notion API 配置 (需在 Zeabur 控制台設定)
+      - name: NOTION_TOKEN
+        value: ${NOTION_TOKEN}
+      
+      # 企業級業務資料庫 IDs (主要系統)
+      - name: NEXT_PUBLIC_NOTION_PROJECTS_DB_ID
+        value: ${NEXT_PUBLIC_NOTION_PROJECTS_DB_ID}
+      - name: NEXT_PUBLIC_NOTION_ACCOUNTS_DB_ID
+        value: ${NEXT_PUBLIC_NOTION_ACCOUNTS_DB_ID}
+      - name: NEXT_PUBLIC_NOTION_ACTIVITIES_DB_ID
+        value: ${NEXT_PUBLIC_NOTION_ACTIVITIES_DB_ID}
+      - name: NEXT_PUBLIC_NOTION_CONTACTS_DB_ID
+        value: ${NEXT_PUBLIC_NOTION_CONTACTS_DB_ID}
+      - name: NEXT_PUBLIC_NOTION_PAYMENTS_DB_ID
+        value: ${NEXT_PUBLIC_NOTION_PAYMENTS_DB_ID}
+      
+      # 兼容性資料庫 IDs
+      - name: NEXT_PUBLIC_NOTION_TASKS_DB_ID
+        value: ${NEXT_PUBLIC_NOTION_TASKS_DB_ID}
+      
+      # API 速率限制配置
+      - name: API_RATE_LIMIT
+        value: "3"
+      - name: API_RATE_WINDOW
+        value: "1000"
+      
+      # MCP 配置 (可選)
+      - name: MCP_ENABLED
+        value: "false"
+    
+    # 自訂網域配置 (可選，部署後 Zeabur 會自動分配域名)
+    # domains:
+    #   - notion-dashboard.zeabur.app
+    
+    # 擴展配置
+    scale:
+      min: 1
+      max: 5
+      # 自動擴展規則
+      targetCPU: 70
+      targetMemory: 80
+    
+    # 資源配置
+    resources:
+      cpu: 1
+      memory: 1Gi
+    
+    # 健康檢查配置
+    healthCheck:
+      httpGet:
+        path: /
+        port: 3000
+      initialDelaySeconds: 30
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 3
+    
+    # 重啟策略
+    restart:
+      policy: on-failure
+      maxRestarts: 3
+    
+    # 日誌配置
+    logging:
+      level: info
+      maxSize: 100Mi
+      maxFiles: 5

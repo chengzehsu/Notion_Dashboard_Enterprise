@@ -1,0 +1,809 @@
+{
+  "timestamp": "2025-09-15T14:19:21.788Z",
+  "summary": {
+    "connectedDatabases": 5,
+    "totalDatabases": 5,
+    "averageMatchPercentage": 31.071428571428566
+  },
+  "databases": {
+    "projects": {
+      "databaseName": "projects",
+      "databaseId": "1f27cb1a-9ac9-8065-84d5-d87158bb8d2b",
+      "connected": true,
+      "recordCount": 0,
+      "actualFields": [
+        "名稱"
+      ],
+      "expectedFields": [
+        "專案名稱",
+        "客戶",
+        "營收規模",
+        "成案率",
+        "實際收入",
+        "來源",
+        "責任業務",
+        "專案經理",
+        "延續潛力"
+      ],
+      "matchingFields": [],
+      "missingFields": [
+        "專案名稱",
+        "客戶",
+        "營收規模",
+        "成案率",
+        "實際收入",
+        "來源",
+        "責任業務",
+        "專案經理",
+        "延續潛力"
+      ],
+      "extraFields": [
+        "名稱"
+      ],
+      "matchPercentage": 0,
+      "sampleData": null
+    },
+    "accounts": {
+      "databaseName": "accounts",
+      "databaseId": "1ec7cb1a-9ac9-81f5-a101-d46e285cfe93",
+      "connected": true,
+      "recordCount": 3,
+      "actualFields": [
+        "資本額",
+        "建立時間",
+        "專案",
+        "負責業務",
+        "產業",
+        "利害關係人",
+        "決策影響力",
+        "專案狀態",
+        "年營收",
+        "職稱",
+        "名稱"
+      ],
+      "expectedFields": [
+        "客戶名稱",
+        "產業",
+        "年營收",
+        "员工人數",
+        "決策影響力",
+        "主要聯繫人",
+        "關係層級",
+        "負責業務"
+      ],
+      "matchingFields": [
+        "產業",
+        "年營收",
+        "決策影響力",
+        "負責業務"
+      ],
+      "missingFields": [
+        "客戶名稱",
+        "员工人數",
+        "主要聯繫人",
+        "關係層級"
+      ],
+      "extraFields": [
+        "資本額",
+        "建立時間",
+        "專案",
+        "利害關係人",
+        "專案狀態",
+        "職稱",
+        "名稱"
+      ],
+      "matchPercentage": 50,
+      "sampleData": {
+        "object": "page",
+        "id": "26c7cb1a-9ac9-8083-9c1a-d4e69fa504ca",
+        "created_time": "2025-09-12T07:45:00.000Z",
+        "last_edited_time": "2025-09-12T07:45:00.000Z",
+        "created_by": {
+          "object": "user",
+          "id": "1ecd872b-594c-8161-bfaf-00029acbc79d"
+        },
+        "last_edited_by": {
+          "object": "user",
+          "id": "1ecd872b-594c-8161-bfaf-00029acbc79d"
+        },
+        "cover": null,
+        "icon": null,
+        "parent": {
+          "type": "database_id",
+          "database_id": "1ec7cb1a-9ac9-81f5-a101-d46e285cfe93"
+        },
+        "archived": false,
+        "in_trash": false,
+        "is_locked": false,
+        "properties": {
+          "資本額": {
+            "id": "H%60_S",
+            "type": "number",
+            "number": null
+          },
+          "建立時間": {
+            "id": "LpJ%5D",
+            "type": "created_time",
+            "created_time": "2025-09-12T07:45:00.000Z"
+          },
+          "專案": {
+            "id": "bD%3BB",
+            "type": "relation",
+            "relation": [
+              {
+                "id": "26c7cb1a-9ac9-8051-8ee2-f3200efb6b90"
+              }
+            ],
+            "has_more": false
+          },
+          "負責業務": {
+            "id": "iU%3EQ",
+            "type": "rollup",
+            "rollup": {
+              "type": "array",
+              "array": [
+                {
+                  "type": "people",
+                  "people": [
+                    {
+                      "object": "user",
+                      "id": "1ecd872b-594c-8161-bfaf-00029acbc79d",
+                      "name": "Simon Chueh",
+                      "avatar_url": null,
+                      "type": "person",
+                      "person": {
+                        "email": "simon@ecofirst.com.tw"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "function": "show_unique"
+            }
+          },
+          "產業": {
+            "id": "i%60TP",
+            "type": "select",
+            "select": null
+          },
+          "利害關係人": {
+            "id": "jMu%7C",
+            "type": "relation",
+            "relation": [],
+            "has_more": false
+          },
+          "決策影響力": {
+            "id": "kDlL",
+            "type": "rollup",
+            "rollup": {
+              "type": "array",
+              "array": [],
+              "function": "show_original"
+            }
+          },
+          "專案狀態": {
+            "id": "nps%60",
+            "type": "rollup",
+            "rollup": {
+              "type": "array",
+              "array": [
+                {
+                  "type": "formula",
+                  "formula": {
+                    "type": "string",
+                    "string": null
+                  }
+                }
+              ],
+              "function": "show_original"
+            }
+          },
+          "年營收": {
+            "id": "vMu~",
+            "type": "number",
+            "number": null
+          },
+          "職稱": {
+            "id": "~gz%3B",
+            "type": "rollup",
+            "rollup": {
+              "type": "array",
+              "array": [],
+              "function": "show_original"
+            }
+          },
+          "名稱": {
+            "id": "title",
+            "type": "title",
+            "title": [
+              {
+                "type": "text",
+                "text": {
+                  "content": "桃園機場",
+                  "link": null
+                },
+                "annotations": {
+                  "bold": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false,
+                  "code": false,
+                  "color": "default"
+                },
+                "plain_text": "桃園機場",
+                "href": null
+              }
+            ]
+          }
+        },
+        "url": "https://www.notion.so/26c7cb1a9ac980839c1ad4e69fa504ca",
+        "public_url": null
+      }
+    },
+    "activities": {
+      "databaseName": "activities",
+      "databaseId": "21e7cb1a-9ac9-8138-99ac-ceaed0b5509a",
+      "connected": true,
+      "recordCount": 3,
+      "actualFields": [
+        "施工廠商",
+        "關聯專案",
+        "預計開始日",
+        "負責人",
+        "工程階段",
+        "任務狀態",
+        "上級 項目",
+        "工程分類",
+        "建議工期",
+        "備註",
+        "結束日期",
+        "子 項目",
+        "工作項目"
+      ],
+      "expectedFields": [
+        "業務階段",
+        "關聯專案",
+        "開始日期",
+        "實際結束日期",
+        "花費時數",
+        "負責人",
+        "活動結果"
+      ],
+      "matchingFields": [
+        "關聯專案",
+        "負責人"
+      ],
+      "missingFields": [
+        "業務階段",
+        "開始日期",
+        "實際結束日期",
+        "花費時數",
+        "活動結果"
+      ],
+      "extraFields": [
+        "施工廠商",
+        "預計開始日",
+        "工程階段",
+        "任務狀態",
+        "上級 項目",
+        "工程分類",
+        "建議工期",
+        "備註",
+        "結束日期",
+        "子 項目",
+        "工作項目"
+      ],
+      "matchPercentage": 28.57142857142857,
+      "sampleData": {
+        "object": "page",
+        "id": "26f7cb1a-9ac9-812e-89c7-d264329f7a3d",
+        "created_time": "2025-09-15T00:49:00.000Z",
+        "last_edited_time": "2025-09-15T00:49:00.000Z",
+        "created_by": {
+          "object": "user",
+          "id": "00000000-0000-0000-0000-000000000003"
+        },
+        "last_edited_by": {
+          "object": "user",
+          "id": "00000000-0000-0000-0000-000000000003"
+        },
+        "cover": null,
+        "icon": null,
+        "parent": {
+          "type": "database_id",
+          "database_id": "21e7cb1a-9ac9-8138-99ac-ceaed0b5509a"
+        },
+        "archived": false,
+        "in_trash": false,
+        "is_locked": false,
+        "properties": {
+          "施工廠商": {
+            "id": "%3DNc%5D",
+            "type": "relation",
+            "relation": [],
+            "has_more": false
+          },
+          "關聯專案": {
+            "id": "%3Drpl",
+            "type": "relation",
+            "relation": [
+              {
+                "id": "26f7cb1a-9ac9-80b6-8880-e85ba6459693"
+              }
+            ],
+            "has_more": false
+          },
+          "預計開始日": {
+            "id": "E%5DT%5C",
+            "type": "date",
+            "date": null
+          },
+          "負責人": {
+            "id": "GTcx",
+            "type": "people",
+            "people": []
+          },
+          "工程階段": {
+            "id": "G~ZZ",
+            "type": "select",
+            "select": null
+          },
+          "任務狀態": {
+            "id": "QgQC",
+            "type": "status",
+            "status": null
+          },
+          "上級 項目": {
+            "id": "ZX%3Dx",
+            "type": "relation",
+            "relation": [],
+            "has_more": false
+          },
+          "工程分類": {
+            "id": "_U~%3E",
+            "type": "select",
+            "select": null
+          },
+          "建議工期": {
+            "id": "_%7BNg",
+            "type": "number",
+            "number": null
+          },
+          "備註": {
+            "id": "bqq%5D",
+            "type": "rich_text",
+            "rich_text": []
+          },
+          "結束日期": {
+            "id": "l%7D%5BX",
+            "type": "date",
+            "date": null
+          },
+          "子 項目": {
+            "id": "%7CZBK",
+            "type": "relation",
+            "relation": [],
+            "has_more": false
+          },
+          "工作項目": {
+            "id": "title",
+            "type": "title",
+            "title": []
+          }
+        },
+        "url": "https://www.notion.so/26f7cb1a9ac9812e89c7d264329f7a3d",
+        "public_url": null
+      }
+    },
+    "contacts": {
+      "databaseName": "contacts",
+      "databaseId": "2377cb1a-9ac9-8006-bfc1-c92f522b8bd4",
+      "connected": true,
+      "recordCount": 3,
+      "actualFields": [
+        "職稱",
+        "備註",
+        "聯繫注意事項",
+        "電話",
+        "部門",
+        "負責業務",
+        "窗口的困擾或 KPI",
+        "決策影響力",
+        "建立時間",
+        "地址",
+        "公司名稱",
+        "Email",
+        "客戶 / SI 名稱",
+        "取得聯繫來源",
+        "Name"
+      ],
+      "expectedFields": [
+        "姓名",
+        "所屬客戶",
+        "職稱",
+        "部門",
+        "Email",
+        "電話",
+        "決策影響力",
+        "決策權限"
+      ],
+      "matchingFields": [
+        "職稱",
+        "部門",
+        "Email",
+        "電話",
+        "決策影響力"
+      ],
+      "missingFields": [
+        "姓名",
+        "所屬客戶",
+        "決策權限"
+      ],
+      "extraFields": [
+        "備註",
+        "聯繫注意事項",
+        "負責業務",
+        "窗口的困擾或 KPI",
+        "建立時間",
+        "地址",
+        "公司名稱",
+        "客戶 / SI 名稱",
+        "取得聯繫來源",
+        "Name"
+      ],
+      "matchPercentage": 62.5,
+      "sampleData": {
+        "object": "page",
+        "id": "26f7cb1a-9ac9-81fd-8b91-e4fa688f0cdc",
+        "created_time": "2025-09-15T01:45:00.000Z",
+        "last_edited_time": "2025-09-15T01:45:00.000Z",
+        "created_by": {
+          "object": "user",
+          "id": "a31e0677-4c4d-48e3-8e94-f658b0f341b4"
+        },
+        "last_edited_by": {
+          "object": "user",
+          "id": "a31e0677-4c4d-48e3-8e94-f658b0f341b4"
+        },
+        "cover": null,
+        "icon": null,
+        "parent": {
+          "type": "database_id",
+          "database_id": "2377cb1a-9ac9-8006-bfc1-c92f522b8bd4"
+        },
+        "archived": false,
+        "in_trash": false,
+        "is_locked": false,
+        "properties": {
+          "職稱": {
+            "id": "Fsb%3E",
+            "type": "select",
+            "select": {
+              "id": "490e9382-b728-43ea-8eb1-29b965232834",
+              "name": "工程師",
+              "color": "yellow"
+            }
+          },
+          "備註": {
+            "id": "I%7DmQ",
+            "type": "rich_text",
+            "rich_text": [
+              {
+                "type": "text",
+                "text": {
+                  "content": "網站: http://www.tgpf.org.tw | 系統推測決策影響力: 技術評估者 | 系統推測窗口困擾/KPI: 技術問題解決、專案進度",
+                  "link": null
+                },
+                "annotations": {
+                  "bold": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false,
+                  "code": false,
+                  "color": "default"
+                },
+                "plain_text": "網站: http://www.tgpf.org.tw | 系統推測決策影響力: 技術評估者 | 系統推測窗口困擾/KPI: 技術問題解決、專案進度",
+                "href": null
+              }
+            ]
+          },
+          "聯繫注意事項": {
+            "id": "PYuT",
+            "type": "rich_text",
+            "rich_text": []
+          },
+          "電話": {
+            "id": "Q%5ELO",
+            "type": "phone_number",
+            "phone_number": "(02)2910-6067"
+          },
+          "部門": {
+            "id": "aBLs",
+            "type": "rich_text",
+            "rich_text": [
+              {
+                "type": "text",
+                "text": {
+                  "content": "總公司",
+                  "link": null
+                },
+                "annotations": {
+                  "bold": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false,
+                  "code": false,
+                  "color": "default"
+                },
+                "plain_text": "總公司",
+                "href": null
+              }
+            ]
+          },
+          "負責業務": {
+            "id": "ajvZ",
+            "type": "people",
+            "people": []
+          },
+          "窗口的困擾或 KPI": {
+            "id": "bZGG",
+            "type": "rich_text",
+            "rich_text": []
+          },
+          "決策影響力": {
+            "id": "dFqE",
+            "type": "select",
+            "select": null
+          },
+          "建立時間": {
+            "id": "eBRK",
+            "type": "created_time",
+            "created_time": "2025-09-15T01:45:00.000Z"
+          },
+          "地址": {
+            "id": "hUZG",
+            "type": "rich_text",
+            "rich_text": [
+              {
+                "type": "text",
+                "text": {
+                  "content": "新北市231新店區寶橋路48號8樓之3",
+                  "link": null
+                },
+                "annotations": {
+                  "bold": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false,
+                  "code": false,
+                  "color": "default"
+                },
+                "plain_text": "新北市231新店區寶橋路48號8樓之3",
+                "href": null
+              }
+            ]
+          },
+          "公司名稱": {
+            "id": "qToh",
+            "type": "rich_text",
+            "rich_text": [
+              {
+                "type": "text",
+                "text": {
+                  "content": "台灣綠色生產力基金會",
+                  "link": null
+                },
+                "annotations": {
+                  "bold": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false,
+                  "code": false,
+                  "color": "default"
+                },
+                "plain_text": "台灣綠色生產力基金會",
+                "href": null
+              }
+            ]
+          },
+          "Email": {
+            "id": "z%7D~D",
+            "type": "email",
+            "email": "claire@tgpf.org.tw"
+          },
+          "客戶 / SI 名稱": {
+            "id": "%7CJh%7D",
+            "type": "relation",
+            "relation": [],
+            "has_more": false
+          },
+          "取得聯繫來源": {
+            "id": "~B%3FM",
+            "type": "rich_text",
+            "rich_text": []
+          },
+          "Name": {
+            "id": "title",
+            "type": "title",
+            "title": [
+              {
+                "type": "text",
+                "text": {
+                  "content": "黃于珊",
+                  "link": null
+                },
+                "annotations": {
+                  "bold": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false,
+                  "code": false,
+                  "color": "default"
+                },
+                "plain_text": "黃于珊",
+                "href": null
+              }
+            ]
+          }
+        },
+        "url": "https://www.notion.so/26f7cb1a9ac981fd8b91e4fa688f0cdc",
+        "public_url": null
+      }
+    },
+    "payments": {
+      "databaseName": "payments",
+      "databaseId": "21f7cb1a-9ac9-803c-8158-cac54827c214",
+      "connected": true,
+      "recordCount": 3,
+      "actualFields": [
+        "給款條件",
+        "給款狀態",
+        "上級 項目",
+        "備註",
+        "關聯專案",
+        "收款窗口",
+        "應收日期",
+        "金額",
+        "實收日期",
+        "子 項目",
+        "款項狀態判斷",
+        "名稱"
+      ],
+      "expectedFields": [
+        "關聯專案",
+        "款項階段",
+        "應收金額",
+        "實收金額",
+        "預期收款日",
+        "實際收款日",
+        "收款風險"
+      ],
+      "matchingFields": [
+        "關聯專案"
+      ],
+      "missingFields": [
+        "款項階段",
+        "應收金額",
+        "實收金額",
+        "預期收款日",
+        "實際收款日",
+        "收款風險"
+      ],
+      "extraFields": [
+        "給款條件",
+        "給款狀態",
+        "上級 項目",
+        "備註",
+        "收款窗口",
+        "應收日期",
+        "金額",
+        "實收日期",
+        "子 項目",
+        "款項狀態判斷",
+        "名稱"
+      ],
+      "matchPercentage": 14.285714285714285,
+      "sampleData": {
+        "object": "page",
+        "id": "23e7cb1a-9ac9-803c-a308-d4ccc14675f7",
+        "created_time": "2025-07-28T10:50:00.000Z",
+        "last_edited_time": "2025-07-28T10:50:00.000Z",
+        "created_by": {
+          "object": "user",
+          "id": "1ecd872b-594c-812b-ab5b-000205f41e8a"
+        },
+        "last_edited_by": {
+          "object": "user",
+          "id": "1ecd872b-594c-812b-ab5b-000205f41e8a"
+        },
+        "cover": null,
+        "icon": null,
+        "parent": {
+          "type": "database_id",
+          "database_id": "21f7cb1a-9ac9-803c-8158-cac54827c214"
+        },
+        "archived": false,
+        "in_trash": false,
+        "is_locked": false,
+        "properties": {
+          "給款條件": {
+            "id": "GTyV",
+            "type": "rich_text",
+            "rich_text": []
+          },
+          "給款狀態": {
+            "id": "NtMF",
+            "type": "status",
+            "status": {
+              "id": "27a7a77a-2425-4118-b28b-b1260aec3e3d",
+              "name": "未請款",
+              "color": "default"
+            }
+          },
+          "上級 項目": {
+            "id": "XpqH",
+            "type": "relation",
+            "relation": [],
+            "has_more": false
+          },
+          "備註": {
+            "id": "Z%3Eo%3B",
+            "type": "rich_text",
+            "rich_text": []
+          },
+          "關聯專案": {
+            "id": "%60y%40D",
+            "type": "relation",
+            "relation": [
+              {
+                "id": "1ec7cb1a-9ac9-8161-b630-f9115f872a76"
+              }
+            ],
+            "has_more": false
+          },
+          "收款窗口": {
+            "id": "dw%5C%5E",
+            "type": "people",
+            "people": []
+          },
+          "應收日期": {
+            "id": "hMEq",
+            "type": "date",
+            "date": null
+          },
+          "金額": {
+            "id": "i_Cx",
+            "type": "number",
+            "number": null
+          },
+          "實收日期": {
+            "id": "lYcj",
+            "type": "date",
+            "date": null
+          },
+          "子 項目": {
+            "id": "q%3E%5C~",
+            "type": "relation",
+            "relation": [],
+            "has_more": false
+          },
+          "款項狀態判斷": {
+            "id": "wMQm",
+            "type": "formula",
+            "formula": {
+              "type": "string",
+              "string": ""
+            }
+          },
+          "名稱": {
+            "id": "title",
+            "type": "title",
+            "title": []
+          }
+        },
+        "url": "https://www.notion.so/23e7cb1a9ac9803ca308d4ccc14675f7",
+        "public_url": null
+      }
+    }
+  }
+}

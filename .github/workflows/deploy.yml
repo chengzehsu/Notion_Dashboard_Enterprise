@@ -1,0 +1,161 @@
+name: 🚀 Deploy to Zeabur
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  NODE_VERSION: '18'
+
+jobs:
+  # ===== CI: 代碼品質檢查和測試 =====
+  test:
+    name: 🧪 Quality Checks & Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: 📥 Checkout repository
+      uses: actions/checkout@v4
+    
+    - name: 🔧 Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: 'npm'
+    
+    - name: 📦 Install dependencies
+      run: npm ci
+      
+    - name: 🔍 ESLint code analysis
+      run: npm run lint
+      
+    - name: 🏗️ TypeScript type checking
+      run: npx tsc --noEmit
+      
+    - name: 🏗️ Build application
+      run: npm run build
+      env:
+        NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        NEXT_PUBLIC_NOTION_PROJECTS_DB_ID: ${{ secrets.NEXT_PUBLIC_NOTION_PROJECTS_DB_ID }}
+        NEXT_PUBLIC_NOTION_ACCOUNTS_DB_ID: ${{ secrets.NEXT_PUBLIC_NOTION_ACCOUNTS_DB_ID }}
+        NEXT_PUBLIC_NOTION_ACTIVITIES_DB_ID: ${{ secrets.NEXT_PUBLIC_NOTION_ACTIVITIES_DB_ID }}
+        NEXT_PUBLIC_NOTION_CONTACTS_DB_ID: ${{ secrets.NEXT_PUBLIC_NOTION_CONTACTS_DB_ID }}
+        NEXT_PUBLIC_NOTION_PAYMENTS_DB_ID: ${{ secrets.NEXT_PUBLIC_NOTION_PAYMENTS_DB_ID }}
+        NEXT_PUBLIC_NOTION_TASKS_DB_ID: ${{ secrets.NEXT_PUBLIC_NOTION_TASKS_DB_ID }}
+        API_RATE_LIMIT: ${{ secrets.API_RATE_LIMIT }}
+        API_RATE_WINDOW: ${{ secrets.API_RATE_WINDOW }}
+        NODE_ENV: production
+    
+    - name: 🔍 CI/CD Integration Tests
+      run: node ci-test.js
+      env:
+        NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        NEXT_PUBLIC_NOTION_PROJECTS_DB_ID: ${{ secrets.NEXT_PUBLIC_NOTION_PROJECTS_DB_ID }}
+        NEXT_PUBLIC_NOTION_ACCOUNTS_DB_ID: ${{ secrets.NEXT_PUBLIC_NOTION_ACCOUNTS_DB_ID }}
+        NEXT_PUBLIC_NOTION_ACTIVITIES_DB_ID: ${{ secrets.NEXT_PUBLIC_NOTION_ACTIVITIES_DB_ID }}
+        NEXT_PUBLIC_NOTION_CONTACTS_DB_ID: ${{ secrets.NEXT_PUBLIC_NOTION_CONTACTS_DB_ID }}
+        NEXT_PUBLIC_NOTION_PAYMENTS_DB_ID: ${{ secrets.NEXT_PUBLIC_NOTION_PAYMENTS_DB_ID }}
+        NEXT_PUBLIC_NOTION_TASKS_DB_ID: ${{ secrets.NEXT_PUBLIC_NOTION_TASKS_DB_ID }}
+    
+    - name: 📊 Upload build artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-files
+        path: |
+          .next/
+          public/
+        retention-days: 1
+
+  # ===== CD: 部署到 Zeabur =====
+  deploy:
+    name: 🚀 Deploy to Zeabur
+    needs: test
+    runs-on: ubuntu-latest
+    # 只在推送到 main 分支時部署
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    
+    steps:
+    - name: 📥 Checkout repository
+      uses: actions/checkout@v4
+    
+    - name: 📊 Download build artifacts
+      uses: actions/download-artifact@v4
+      with:
+        name: build-files
+    
+    - name: 🚀 Deploy to Zeabur
+      uses: zeabur/deploy-action@v1
+      with:
+        token: ${{ secrets.ZEABUR_TOKEN }}
+        # Zeabur 服務名稱
+        service-name: notion-dashboard
+        # 部署環境變數
+        environment: |
+          NODE_ENV=production
+          NOTION_TOKEN=${{ secrets.NOTION_TOKEN }}
+          NEXT_PUBLIC_NOTION_PROJECTS_DB_ID=${{ secrets.NEXT_PUBLIC_NOTION_PROJECTS_DB_ID }}
+          NEXT_PUBLIC_NOTION_ACCOUNTS_DB_ID=${{ secrets.NEXT_PUBLIC_NOTION_ACCOUNTS_DB_ID }}
+          NEXT_PUBLIC_NOTION_ACTIVITIES_DB_ID=${{ secrets.NEXT_PUBLIC_NOTION_ACTIVITIES_DB_ID }}
+          NEXT_PUBLIC_NOTION_CONTACTS_DB_ID=${{ secrets.NEXT_PUBLIC_NOTION_CONTACTS_DB_ID }}
+          NEXT_PUBLIC_NOTION_PAYMENTS_DB_ID=${{ secrets.NEXT_PUBLIC_NOTION_PAYMENTS_DB_ID }}
+          NEXT_PUBLIC_NOTION_TASKS_DB_ID=${{ secrets.NEXT_PUBLIC_NOTION_TASKS_DB_ID }}
+          API_RATE_LIMIT=${{ secrets.API_RATE_LIMIT }}
+          API_RATE_WINDOW=${{ secrets.API_RATE_WINDOW }}
+
+    - name: 📢 Deployment notification
+      if: always()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        channel: '#deployments'
+        text: |
+          🚀 Notion Dashboard 部署狀態: ${{ job.status }}
+          📝 Commit: ${{ github.event.head_commit.message }}
+          👤 Author: ${{ github.event.head_commit.author.name }}
+          🌐 URL: https://notion-dashboard.zeabur.app
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      continue-on-error: true
+
+  # ===== 部署後檢查 =====
+  post-deploy-check:
+    name: 🔍 Post-Deploy Health Check
+    needs: deploy
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    
+    steps:
+    - name: 🏥 Health check
+      run: |
+        echo "等待部署完成..."
+        sleep 30
+        
+        # 檢查網站是否可訪問 (使用 Zeabur 分配的域名)
+        curl_output=$(curl -s -o /dev/null -w "%{http_code}" https://notion-dashboard.zeabur.app || echo "000")
+        
+        if [ "$curl_output" = "200" ]; then
+          echo "✅ 部署成功！網站正常訪問"
+          echo "🌐 URL: https://notion-dashboard.zeabur.app"
+        else
+          echo "❌ 部署後檢查失敗，HTTP 狀態碼: $curl_output"
+          echo "💡 注意：首次部署可能需要更長時間，請稍後手動檢查"
+          # 不要因為健康檢查失敗而讓整個部署失敗
+          # exit 1
+        fi
+    
+    - name: 📊 Performance check
+      run: |
+        echo "🔍 執行效能檢查..."
+        # 使用 curl 測試載入時間
+        response_time=$(curl -s -o /dev/null -w "%{time_total}" https://notion-dashboard.zeabur.app)
+        echo "⏱️ 頁面載入時間: ${response_time}s"
+        
+        # 檢查是否在合理範圍內 (< 5秒)
+        if (( $(echo "$response_time < 5.0" | bc -l) )); then
+          echo "✅ 效能檢查通過"
+        else
+          echo "⚠️ 載入時間較長，請檢查效能"
+        fi
+      continue-on-error: true

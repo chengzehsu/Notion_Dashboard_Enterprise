@@ -1,0 +1,534 @@
+/**
+ * Tesla Design System - 企業級業務儀表板
+ * 基於 Tesla 品牌美學和設計原則
+ */
+
+/* ========================================
+   1. 設計 Tokens - 核心變數系統
+   ======================================== */
+
+:root {
+  /* Tesla 核心色彩系統 */
+  --tesla-electric-blue: 193 100% 55%;
+  --tesla-electric-blue-dark: 193 100% 45%;
+  --tesla-electric-blue-light: 193 100% 65%;
+  
+  --tesla-neon-green: 145 85% 45%;
+  --tesla-neon-green-dark: 145 85% 35%;
+  --tesla-neon-green-light: 145 85% 55%;
+  
+  --tesla-energy-orange: 35 95% 58%;
+  --tesla-energy-orange-dark: 35 95% 48%;
+  --tesla-energy-orange-light: 35 95% 68%;
+  
+  --tesla-deep-space: 215 25% 4%;
+  --tesla-carbon-gray: 200 10% 20%;
+  --tesla-pearl-white: 0 0% 98%;
+  --tesla-silver-metallic: 210 8% 85%;
+  
+  /* 語義化色彩 */
+  --color-primary: hsl(var(--tesla-electric-blue));
+  --color-primary-foreground: hsl(var(--tesla-pearl-white));
+  --color-secondary: hsl(var(--tesla-carbon-gray));
+  --color-secondary-foreground: hsl(var(--tesla-silver-metallic));
+  
+  --color-success: hsl(var(--tesla-neon-green));
+  --color-warning: hsl(var(--tesla-energy-orange));
+  --color-destructive: 0 84% 60%;
+  --color-muted: hsl(var(--tesla-carbon-gray) / 0.6);
+  
+  /* 背景系統 */
+  --background: hsl(var(--tesla-deep-space));
+  --foreground: hsl(var(--tesla-pearl-white));
+  --card: hsl(var(--tesla-carbon-gray) / 0.3);
+  --card-foreground: hsl(var(--tesla-pearl-white));
+  --popover: hsl(var(--tesla-carbon-gray));
+  --popover-foreground: hsl(var(--tesla-pearl-white));
+  
+  /* 邊框和分隔線 */
+  --border: hsl(var(--tesla-carbon-gray) / 0.4);
+  --input: hsl(var(--tesla-carbon-gray) / 0.5);
+  --ring: hsl(var(--tesla-electric-blue));
+  
+  /* Tesla 漸層系統 */
+  --gradient-electric: linear-gradient(135deg, 
+    hsl(var(--tesla-electric-blue)) 0%, 
+    hsl(var(--tesla-electric-blue-dark)) 100%);
+  --gradient-success: linear-gradient(135deg, 
+    hsl(var(--tesla-neon-green)) 0%, 
+    hsl(var(--tesla-neon-green-dark)) 100%);
+  --gradient-warning: linear-gradient(135deg, 
+    hsl(var(--tesla-energy-orange)) 0%, 
+    hsl(var(--tesla-energy-orange-dark)) 100%);
+  --gradient-space: linear-gradient(135deg, 
+    hsl(var(--tesla-deep-space)) 0%, 
+    hsl(var(--tesla-carbon-gray)) 100%);
+  
+  /* Tesla 光暈效果 */
+  --glow-electric: 0 0 30px hsl(var(--tesla-electric-blue) / 0.3);
+  --glow-success: 0 0 25px hsl(var(--tesla-neon-green) / 0.3);
+  --glow-warning: 0 0 25px hsl(var(--tesla-energy-orange) / 0.3);
+  --glow-soft: 0 0 20px hsl(var(--tesla-pearl-white) / 0.1);
+  
+  /* 字體系統 - Tesla Sans 風格 */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  
+  /* 字體大小系統 */
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-base: 1rem;      /* 16px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: 1.25rem;     /* 20px */
+  --text-2xl: 1.5rem;     /* 24px */
+  --text-3xl: 1.875rem;   /* 30px */
+  --text-4xl: 2.25rem;    /* 36px */
+  --text-5xl: 3rem;       /* 48px */
+  
+  /* 間距系統 - 8pt Grid */
+  --spacing-xs: 0.25rem;  /* 4px */
+  --spacing-sm: 0.5rem;   /* 8px */
+  --spacing-md: 1rem;     /* 16px */
+  --spacing-lg: 1.5rem;   /* 24px */
+  --spacing-xl: 2rem;     /* 32px */
+  --spacing-2xl: 2.5rem;  /* 40px */
+  --spacing-3xl: 3rem;    /* 48px */
+  --spacing-4xl: 4rem;    /* 64px */
+  
+  /* 圓角系統 */
+  --radius-none: 0;
+  --radius-sm: 0.25rem;   /* 4px */
+  --radius-md: 0.5rem;    /* 8px */
+  --radius-lg: 0.75rem;   /* 12px */
+  --radius-xl: 1rem;      /* 16px */
+  --radius-full: 9999px;
+  
+  /* 陰影系統 */
+  --shadow-sm: 0 1px 2px hsl(var(--tesla-deep-space) / 0.5);
+  --shadow-md: 0 4px 6px hsl(var(--tesla-deep-space) / 0.3);
+  --shadow-lg: 0 10px 15px hsl(var(--tesla-deep-space) / 0.2);
+  --shadow-xl: 0 20px 25px hsl(var(--tesla-deep-space) / 0.15);
+  --shadow-inner: inset 0 2px 4px hsl(var(--tesla-deep-space) / 0.1);
+  
+  /* Tesla 動畫系統 */
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
+  --easing-tesla: cubic-bezier(0.4, 0.0, 0.2, 1);
+  --easing-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+/* ========================================
+   2. 基礎重置和全域樣式
+   ======================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--background);
+  color: var(--foreground);
+  line-height: 1.6;
+  font-size: var(--text-base);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  
+  /* Tesla 品質提升 */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ========================================
+   3. Tesla 核心組件系統
+   ======================================== */
+
+/* 3.1 Tesla Card 系統 */
+.tesla-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  transition: all var(--duration-normal) var(--easing-tesla);
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+}
+
+.tesla-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--gradient-electric);
+  opacity: 0;
+  transition: opacity var(--duration-normal) var(--easing-tesla);
+}
+
+.tesla-card:hover {
+  border-color: hsl(var(--tesla-electric-blue) / 0.5);
+  box-shadow: var(--glow-electric);
+  transform: translateY(-2px);
+}
+
+.tesla-card:hover::before {
+  opacity: 1;
+}
+
+/* 3.2 Tesla Glow 效果系統 */
+.tesla-glow {
+  box-shadow: var(--glow-electric);
+  border: 1px solid hsl(var(--tesla-electric-blue) / 0.3);
+}
+
+.success-glow {
+  box-shadow: var(--glow-success);
+  border: 1px solid hsl(var(--tesla-neon-green) / 0.3);
+}
+
+.warning-glow {
+  box-shadow: var(--glow-warning);
+  border: 1px solid hsl(var(--tesla-energy-orange) / 0.3);
+}
+
+.soft-glow {
+  box-shadow: var(--glow-soft);
+}
+
+/* 3.3 Tesla Button 系統 */
+.tesla-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  font-size: var(--text-sm);
+  line-height: 1;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: all var(--duration-normal) var(--easing-tesla);
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  
+  /* Focus 狀態 */
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.tesla-button-primary {
+  background: var(--gradient-electric);
+  color: var(--color-primary-foreground);
+  
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--glow-electric);
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.tesla-button-secondary {
+  background: transparent;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  
+  &:hover {
+    background: hsl(var(--tesla-electric-blue) / 0.1);
+    box-shadow: var(--glow-electric);
+  }
+}
+
+.tesla-button-ghost {
+  background: transparent;
+  color: var(--foreground);
+  
+  &:hover {
+    background: hsl(var(--tesla-carbon-gray) / 0.3);
+  }
+}
+
+/* 3.4 Tesla 動畫類別 */
+.animate-tesla-fade-in {
+  animation: teslaFadeIn var(--duration-normal) var(--easing-tesla);
+}
+
+.animate-tesla-slide-up {
+  animation: teslaSlideUp var(--duration-normal) var(--easing-tesla);
+}
+
+.animate-tesla-scale-in {
+  animation: teslaScaleIn var(--duration-normal) var(--easing-tesla);
+}
+
+.animate-tesla-pulse {
+  animation: teslaPulse 2s var(--easing-tesla) infinite;
+}
+
+.animate-tesla-glow {
+  animation: teslaGlow 3s var(--easing-tesla) infinite;
+}
+
+/* ========================================
+   4. Tesla 動畫關鍵幀
+   ======================================== */
+
+@keyframes teslaFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes teslaSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes teslaScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes teslaPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.8;
+  }
+}
+
+@keyframes teslaGlow {
+  0%, 100% {
+    box-shadow: var(--glow-electric);
+  }
+  50% {
+    box-shadow: 0 0 40px hsl(var(--tesla-electric-blue) / 0.5);
+  }
+}
+
+/* ========================================
+   5. Tesla 工具類別
+   ======================================== */
+
+/* 文字樣式 */
+.text-gradient-electric {
+  background: var(--gradient-electric);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-success {
+  background: var(--gradient-success);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* 背景樣式 */
+.bg-gradient-space {
+  background: var(--gradient-space);
+}
+
+.bg-glass {
+  background: hsl(var(--tesla-carbon-gray) / 0.2);
+  backdrop-filter: blur(10px);
+  border: 1px solid hsl(var(--tesla-carbon-gray) / 0.3);
+}
+
+/* 效果增強 */
+.tesla-blur {
+  backdrop-filter: blur(10px);
+}
+
+.tesla-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.tesla-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--tesla-pearl-white) / 0.2),
+    transparent
+  );
+  transition: left var(--duration-slow) var(--easing-tesla);
+}
+
+.tesla-shine:hover::after {
+  left: 100%;
+}
+
+/* ========================================
+   6. 響應式設計系統
+   ======================================== */
+
+/* 行動優先的中斷點 */
+@media (min-width: 640px) {
+  .sm\:tesla-card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-lg);
+  }
+}
+
+@media (min-width: 768px) {
+  .md\:tesla-card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .lg\:tesla-card-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .xl\:tesla-card-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ========================================
+   7. 無障礙設計支援
+   ======================================== */
+
+/* 減少動畫偏好設定 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 高對比模式支援 */
+@media (prefers-contrast: high) {
+  :root {
+    --tesla-electric-blue: 193 100% 70%;
+    --tesla-neon-green: 145 100% 60%;
+    --border: hsl(var(--tesla-silver-metallic));
+  }
+}
+
+/* Focus 可見性增強 */
+.tesla-focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* 螢幕閱讀器專用 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ========================================
+   8. 效能優化樣式
+   ======================================== */
+
+/* GPU 加速 */
+.tesla-gpu-accelerated {
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* 載入時的骨架屏 */
+.tesla-skeleton {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--tesla-carbon-gray) / 0.2) 25%,
+    hsl(var(--tesla-carbon-gray) / 0.4) 50%,
+    hsl(var(--tesla-carbon-gray) / 0.2) 75%
+  );
+  background-size: 200% 100%;
+  animation: teslaSkeletonLoad 1.5s infinite ease-in-out;
+}
+
+@keyframes teslaSkeletonLoad {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ========================================
+   9. 列印樣式
+   ======================================== */
+
+@media print {
+  .tesla-card {
+    box-shadow: none;
+    border: 1px solid #ccc;
+  }
+  
+  .tesla-glow,
+  .success-glow,
+  .warning-glow {
+    box-shadow: none;
+  }
+  
+  .animate-tesla-fade-in,
+  .animate-tesla-slide-up,
+  .animate-tesla-scale-in,
+  .animate-tesla-pulse,
+  .animate-tesla-glow {
+    animation: none;
+  }
+}

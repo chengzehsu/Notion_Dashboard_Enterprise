@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>業務總監儀表板除錯</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #1a1a1a; color: #00ff00; }
+        .status { margin: 10px 0; padding: 10px; background: #333; border-radius: 5px; }
+        .error { background: #441111; color: #ff6666; }
+        .success { background: #114411; color: #66ff66; }
+        .warning { background: #444411; color: #ffff66; }
+    </style>
+</head>
+<body>
+    <h1>🔧 技術主管：業務總監儀表板診斷工具</h1>
+    <div id="status"></div>
+    
+    <script>
+        const statusDiv = document.getElementById('status');
+        
+        function addStatus(message, type = 'status') {
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.innerHTML = message;
+            statusDiv.appendChild(div);
+        }
+        
+        // 測試主要功能
+        async function runDiagnostics() {
+            addStatus('🚀 開始診斷業務總監儀表板...', 'success');
+            
+            // 測試 1: 檢查 localStorage
+            try {
+                localStorage.setItem('test', 'ok');
+                localStorage.removeItem('test');
+                addStatus('✅ LocalStorage 功能正常', 'success');
+            } catch (e) {
+                addStatus('❌ LocalStorage 錯誤: ' + e.message, 'error');
+            }
+            
+            // 測試 2: 檢查 fetch API
+            try {
+                addStatus('🔍 測試 API 連線...', 'warning');
+                const response = await fetch('/api/notion-proxy', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        database_id: '1ec7cb1a-9ac9-81f5-a101-d46e285cfe93',
+                        query: { page_size: 1 }
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    addStatus(`✅ API 連線成功: ${data.results?.length || 0} 筆資料`, 'success');
+                } else {
+                    addStatus(`❌ API 連線失敗: ${response.status}`, 'error');
+                }
+            } catch (e) {
+                addStatus('❌ API 測試錯誤: ' + e.message, 'error');
+            }
+            
+            // 測試 3: 檢查主應用程式載入
+            try {
+                addStatus('🔍 檢查 React 應用程式載入...', 'warning');
+                
+                // 等待 React 應用程式載入
+                setTimeout(() => {
+                    const hasReactRoot = document.querySelector('[data-reactroot]') || 
+                                       document.querySelector('#__next') ||
+                                       document.body.innerHTML.includes('tesla-card');
+                    
+                    if (hasReactRoot) {
+                        addStatus('✅ React 應用程式已載入', 'success');
+                    } else {
+                        addStatus('⚠️ React 應用程式可能未完全載入', 'warning');
+                    }
+                    
+                    // 檢查是否有錯誤
+                    if (window.console && window.console.error) {
+                        addStatus('📋 請檢查瀏覽器 Console 是否有 JavaScript 錯誤', 'warning');
+                    }
+                    
+                    addStatus('🎯 診斷完成！如果看到載入動畫，請等待 5-10 秒', 'success');
+                }, 3000);
+                
+            } catch (e) {
+                addStatus('❌ React 檢查錯誤: ' + e.message, 'error');
+            }
+        }
+        
+        // 開始診斷
+        runDiagnostics();
+        
+        // 監聽控制台錯誤
+        window.addEventListener('error', function(e) {
+            addStatus('❌ JavaScript 錯誤: ' + e.message, 'error');
+        });
+        
+        window.addEventListener('unhandledrejection', function(e) {
+            addStatus('❌ Promise 錯誤: ' + e.reason, 'error');
+        });
+    </script>
+</body>
+</html>

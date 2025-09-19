@@ -1,0 +1,130 @@
+name: 🔍 Pull Request Checks
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+    types: [ opened, synchronize, reopened ]
+
+env:
+  NODE_VERSION: '18'
+
+jobs:
+  # ===== PR 品質檢查 =====
+  pr-check:
+    name: 🧪 PR Quality Check
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: 📥 Checkout repository
+      uses: actions/checkout@v4
+      with:
+        # 檢查 PR 的代碼
+        ref: ${{ github.event.pull_request.head.sha }}
+    
+    - name: 🔧 Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: 'npm'
+    
+    - name: 📦 Install dependencies
+      run: npm ci
+      
+    - name: 🔍 ESLint analysis
+      run: npm run lint
+      
+    - name: 🏗️ TypeScript type checking
+      run: npx tsc --noEmit
+      
+    - name: 🏗️ Build test
+      run: npm run build
+      env:
+        NODE_ENV: production
+        # 使用測試環境變數或預設值
+        NOTION_TOKEN: "dummy_token_for_build_test"
+        NEXT_PUBLIC_NOTION_PROJECTS_DB_ID: "dummy_id"
+        NEXT_PUBLIC_NOTION_ACCOUNTS_DB_ID: "dummy_id"
+        NEXT_PUBLIC_NOTION_ACTIVITIES_DB_ID: "dummy_id"
+        NEXT_PUBLIC_NOTION_CONTACTS_DB_ID: "dummy_id"
+        NEXT_PUBLIC_NOTION_PAYMENTS_DB_ID: "dummy_id"
+        NEXT_PUBLIC_NOTION_TASKS_DB_ID: "dummy_id"
+    
+    - name: 📝 PR size check
+      run: |
+        # 檢查 PR 的變更規模
+        files_changed=$(git diff --name-only origin/main...HEAD | wc -l)
+        lines_added=$(git diff --stat origin/main...HEAD | tail -n1 | awk '{print $4}' | cut -d+ -f1)
+        lines_deleted=$(git diff --stat origin/main...HEAD | tail -n1 | awk '{print $6}' | cut -d- -f1)
+        
+        echo "📊 PR 變更統計:"
+        echo "   📁 變更檔案: $files_changed 個"
+        echo "   ➕ 新增行數: $lines_added 行"
+        echo "   ➖ 刪除行數: $lines_deleted 行"
+        
+        # 警告大型 PR
+        if [ "$files_changed" -gt 50 ]; then
+          echo "⚠️ 警告: 這是一個大型 PR，建議拆分成較小的變更"
+        fi
+        
+        if [ "$lines_added" -gt 1000 ]; then
+          echo "⚠️ 警告: 變更行數較多，請確保程式碼品質"
+        fi
+
+    - name: 🎯 PR comment with results
+      uses: actions/github-script@v6
+      if: always()
+      with:
+        script: |
+          const { owner, repo, number } = context.issue;
+          
+          // 獲取工作流程結果
+          const jobStatus = '${{ job.status }}';
+          const statusEmoji = jobStatus === 'success' ? '✅' : '❌';
+          
+          const comment = `
+          ## ${statusEmoji} PR 檢查結果
+          
+          **狀態**: ${jobStatus}
+          **檢查項目**:
+          - ${statusEmoji} ESLint 代碼檢查
+          - ${statusEmoji} TypeScript 類型檢查  
+          - ${statusEmoji} 建置測試
+          - ${statusEmoji} PR 大小檢查
+          
+          ${jobStatus === 'success' 
+            ? '🎉 所有檢查通過！這個 PR 可以合併。' 
+            : '🚨 某些檢查失敗，請修正後再次提交。'
+          }
+          
+          ---
+          *自動生成於 ${new Date().toLocaleString('zh-TW')} by GitHub Actions*
+          `;
+          
+          // 發布或更新評論
+          const existingComments = await github.rest.issues.listComments({
+            owner,
+            repo,
+            issue_number: number,
+          });
+          
+          const botComment = existingComments.data.find(comment => 
+            comment.user.type === 'Bot' && comment.body.includes('PR 檢查結果')
+          );
+          
+          if (botComment) {
+            // 更新現有評論
+            await github.rest.issues.updateComment({
+              owner,
+              repo,
+              comment_id: botComment.id,
+              body: comment
+            });
+          } else {
+            // 建立新評論
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: number,
+              body: comment
+            });
+          }

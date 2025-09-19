@@ -1,0 +1,307 @@
+/**
+ * Tesla Accessibility Styles
+ * WCAG 2.1 AA compliant styling system
+ */
+
+/* Screen Reader Only Content */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sr-only.focus:not(.sr-only) {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: inherit;
+  margin: inherit;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+/* Focus Visible Enhancement */
+.tesla-focus-visible *:focus {
+  outline: 2px solid hsl(var(--tesla-electric-blue));
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.tesla-focus-visible *:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.tesla-focus-visible *:focus-visible {
+  outline: 2px solid hsl(var(--tesla-electric-blue));
+  outline-offset: 2px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 4px hsl(var(--tesla-electric-blue) / 0.2);
+}
+
+/* High Contrast Mode */
+.tesla-high-contrast {
+  --tesla-electric-blue: 0 100% 50%;
+  --tesla-neon-green: 120 100% 40%;
+  --tesla-energy-orange: 30 100% 50%;
+  --tesla-deep-space: 0 0% 0%;
+  --background: 0 0% 100%;
+  --foreground: 0 0% 0%;
+  --muted: 0 0% 85%;
+  --muted-foreground: 0 0% 20%;
+  --border: 0 0% 50%;
+}
+
+.tesla-high-contrast .tesla-card {
+  border: 2px solid hsl(var(--border));
+  background: hsl(var(--background));
+}
+
+.tesla-high-contrast .tesla-glow {
+  box-shadow: 0 0 0 2px hsl(var(--tesla-electric-blue));
+}
+
+/* Large Text Mode */
+.tesla-large-text {
+  font-size: 120%;
+}
+
+.tesla-large-text h1 { font-size: 3rem; }
+.tesla-large-text h2 { font-size: 2.5rem; }
+.tesla-large-text h3 { font-size: 2rem; }
+.tesla-large-text h4 { font-size: 1.75rem; }
+.tesla-large-text h5 { font-size: 1.5rem; }
+.tesla-large-text h6 { font-size: 1.25rem; }
+
+.tesla-large-text .text-xs { font-size: 0.875rem; }
+.tesla-large-text .text-sm { font-size: 1rem; }
+.tesla-large-text .text-base { font-size: 1.125rem; }
+.tesla-large-text .text-lg { font-size: 1.375rem; }
+.tesla-large-text .text-xl { font-size: 1.625rem; }
+
+/* Reduced Motion Mode */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.tesla-reduce-motion * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Tesla Button Accessibility */
+.tesla-button:focus-visible {
+  outline: 2px solid hsl(var(--tesla-electric-blue));
+  outline-offset: 2px;
+  box-shadow: 
+    0 0 0 4px hsl(var(--tesla-electric-blue) / 0.2),
+    0 0 20px hsl(var(--tesla-electric-blue) / 0.3);
+}
+
+.tesla-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.tesla-button[aria-busy="true"] {
+  cursor: wait;
+}
+
+/* Form Field Accessibility */
+.tesla-form-field input:focus,
+.tesla-form-field select:focus,
+.tesla-form-field textarea:focus {
+  outline: 2px solid hsl(var(--tesla-electric-blue));
+  outline-offset: 2px;
+  border-color: hsl(var(--tesla-electric-blue));
+  box-shadow: 0 0 0 3px hsl(var(--tesla-electric-blue) / 0.1);
+}
+
+.tesla-form-field input[aria-invalid="true"],
+.tesla-form-field select[aria-invalid="true"],
+.tesla-form-field textarea[aria-invalid="true"] {
+  border-color: hsl(var(--destructive));
+  outline-color: hsl(var(--destructive));
+  box-shadow: 0 0 0 3px hsl(var(--destructive) / 0.1);
+}
+
+/* Tesla Card Accessibility */
+.tesla-card:focus-within {
+  outline: 2px solid hsl(var(--tesla-electric-blue));
+  outline-offset: 2px;
+}
+
+.tesla-card[role="button"]:focus,
+.tesla-card[tabindex]:focus {
+  outline: 2px solid hsl(var(--tesla-electric-blue));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px hsl(var(--tesla-electric-blue) / 0.2);
+}
+
+/* Chart Accessibility */
+.tesla-chart {
+  position: relative;
+}
+
+.tesla-chart::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  border: 2px solid transparent;
+  border-radius: inherit;
+  transition: border-color 0.2s ease;
+}
+
+.tesla-chart:focus-within::after {
+  border-color: hsl(var(--tesla-electric-blue));
+}
+
+/* Skip Link Styling */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 6px;
+  background: hsl(var(--tesla-electric-blue));
+  color: white;
+  padding: 8px 16px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 600;
+  z-index: 1000;
+  transition: top 0.3s ease;
+}
+
+.skip-link:focus {
+  top: 6px;
+}
+
+/* Color Contrast Enhancements */
+.tesla-high-contrast .text-muted-foreground {
+  color: hsl(0 0% 30%);
+}
+
+.tesla-high-contrast .bg-muted {
+  background-color: hsl(0 0% 90%);
+}
+
+.tesla-high-contrast .border {
+  border-color: hsl(0 0% 40%);
+}
+
+/* Loading State Accessibility */
+.tesla-loading[aria-hidden="true"] {
+  display: none;
+}
+
+.tesla-loading:not([aria-hidden="true"]) {
+  display: block;
+}
+
+/* Animation Preferences */
+@media (prefers-reduced-motion: no-preference) {
+  .tesla-animate-entrance {
+    animation: tesla-entrance 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  
+  .tesla-animate-glow {
+    animation: tesla-glow 2s ease-in-out infinite alternate;
+  }
+  
+  .tesla-animate-pulse {
+    animation: tesla-pulse 1.5s ease-in-out infinite;
+  }
+}
+
+@keyframes tesla-entrance {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Touch Target Sizes (minimum 44x44px) */
+.tesla-button {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.tesla-interactive {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px;
+}
+
+/* Keyboard Navigation Indicators */
+.tesla-keyboard-nav :focus {
+  outline: 2px solid hsl(var(--tesla-electric-blue));
+  outline-offset: 2px;
+}
+
+.tesla-keyboard-nav [role="button"]:focus,
+.tesla-keyboard-nav button:focus,
+.tesla-keyboard-nav a:focus {
+  background-color: hsl(var(--tesla-electric-blue) / 0.1);
+}
+
+/* Error States */
+[role="alert"] {
+  color: hsl(var(--destructive));
+  font-weight: 600;
+}
+
+[aria-invalid="true"] {
+  border-color: hsl(var(--destructive)) !important;
+}
+
+/* Status Indicators */
+[aria-live] {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Print Accessibility */
+@media print {
+  .tesla-glow,
+  .tesla-animate-glow,
+  .tesla-animate-pulse {
+    animation: none !important;
+    box-shadow: none !important;
+  }
+  
+  .tesla-card {
+    border: 1px solid #333 !important;
+    break-inside: avoid;
+  }
+  
+  .sr-only {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    clip: auto !important;
+    overflow: visible !important;
+  }
+}
