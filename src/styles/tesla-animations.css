@@ -103,6 +103,29 @@
   overflow: hidden;
 }
 
+/* Chart Interactive States */
+.tesla-chart-interactive {
+  cursor: crosshair;
+}
+
+.tesla-chart-interactive:hover .recharts-tooltip-wrapper {
+  pointer-events: auto;
+}
+
+/* Tesla Chart Base Styles */
+.tesla-chart {
+  font-family: var(--tesla-font-family-primary);
+}
+
+.tesla-chart .recharts-tooltip-wrapper {
+  pointer-events: none;
+}
+
+.tesla-chart .recharts-legend-wrapper {
+  font-size: 12px;
+  color: rgba(248, 250, 252, 0.7);
+}
+
 /* Bar Chart Animation */
 @keyframes tesla-chart-bar {
   0% {
@@ -115,24 +138,28 @@
   }
 }
 
-.tesla-chart-animate.tesla-chart-bar [data-bar],
 .tesla-chart-animate.tesla-chart-bar .recharts-bar-rectangle {
   animation: tesla-chart-bar 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
-.tesla-chart-animate.tesla-chart-bar [data-bar]:nth-child(2),
+.tesla-chart-animate.tesla-chart-bar .recharts-bar-rectangle:nth-child(1) {
+  animation-delay: 0s;
+}
+
 .tesla-chart-animate.tesla-chart-bar .recharts-bar-rectangle:nth-child(2) {
   animation-delay: 0.1s;
 }
 
-.tesla-chart-animate.tesla-chart-bar [data-bar]:nth-child(3),
 .tesla-chart-animate.tesla-chart-bar .recharts-bar-rectangle:nth-child(3) {
   animation-delay: 0.2s;
 }
 
-.tesla-chart-animate.tesla-chart-bar [data-bar]:nth-child(4),
 .tesla-chart-animate.tesla-chart-bar .recharts-bar-rectangle:nth-child(4) {
   animation-delay: 0.3s;
+}
+
+.tesla-chart-animate.tesla-chart-bar .recharts-bar-rectangle:nth-child(5) {
+  animation-delay: 0.4s;
 }
 
 /* Line Chart Animation */
@@ -147,29 +174,27 @@
   }
 }
 
-.tesla-chart-animate.tesla-chart-line .recharts-line-curve,
-.tesla-chart-animate.tesla-chart-line [data-line] {
+.tesla-chart-animate.tesla-chart-line .recharts-line-curve {
   stroke-dasharray: 1000;
   stroke-dashoffset: 1000;
   animation: tesla-chart-line 1.5s ease-in-out forwards;
 }
 
-/* Pie Chart Animation */
-@keyframes tesla-chart-pie {
-  0% {
-    transform: scale(0) rotate(-90deg) translateZ(0);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1) rotate(0deg) translateZ(0);
-    opacity: 1;
-  }
+.tesla-chart-animate.tesla-chart-line .recharts-line-dot {
+  animation: tesla-chart-dot 0.6s ease-out forwards;
+  animation-delay: 1.2s;
+  opacity: 0;
 }
 
-.tesla-chart-animate.tesla-chart-pie .recharts-pie-sector,
-.tesla-chart-animate.tesla-chart-pie [data-pie] {
-  transform-origin: center;
-  animation: tesla-chart-pie 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+@keyframes tesla-chart-dot {
+  0% {
+    opacity: 0;
+    transform: scale(0) translateZ(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+  }
 }
 
 /* Area Chart Animation */
@@ -186,9 +211,173 @@
   }
 }
 
-.tesla-chart-animate.tesla-chart-area .recharts-area-area,
-.tesla-chart-animate.tesla-chart-area [data-area] {
+.tesla-chart-animate.tesla-chart-area .recharts-area-area {
   animation: tesla-chart-area 1s ease-out forwards;
+}
+
+.tesla-chart-animate.tesla-chart-area .recharts-area-curve {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: tesla-chart-line 1.2s ease-in-out forwards;
+}
+
+/* Pie Chart Animation */
+@keyframes tesla-chart-pie {
+  0% {
+    transform: scale(0) rotate(-90deg) translateZ(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) rotate(0deg) translateZ(0);
+    opacity: 1;
+  }
+}
+
+.tesla-chart-animate.tesla-chart-pie .recharts-pie-sector,
+.tesla-chart-animate.tesla-chart-donut .recharts-pie-sector {
+  transform-origin: center;
+  animation: tesla-chart-pie 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.tesla-chart-animate.tesla-chart-pie .recharts-pie-sector:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.tesla-chart-animate.tesla-chart-pie .recharts-pie-sector:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.tesla-chart-animate.tesla-chart-pie .recharts-pie-sector:nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+.tesla-chart-animate.tesla-chart-pie .recharts-pie-sector:nth-child(4) {
+  animation-delay: 0.3s;
+}
+
+/* Scatter Chart Animation */
+@keyframes tesla-chart-scatter {
+  0% {
+    opacity: 0;
+    transform: scale(0) translateZ(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+  }
+}
+
+.tesla-chart-animate.tesla-chart-scatter .recharts-scatter-symbol {
+  animation: tesla-chart-scatter 0.6s ease-out forwards;
+}
+
+/* Radar Chart Animation */
+@keyframes tesla-chart-radar {
+  0% {
+    opacity: 0;
+    transform: scale(0) translateZ(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+  }
+}
+
+.tesla-chart-animate.tesla-chart-radar .recharts-radar-polygon {
+  animation: tesla-chart-radar 1s ease-out forwards;
+}
+
+.tesla-chart-animate.tesla-chart-radar .recharts-radar-dot {
+  animation: tesla-chart-dot 0.4s ease-out forwards;
+  animation-delay: 0.8s;
+  opacity: 0;
+}
+
+/* Chart Hover Effects */
+.tesla-chart .recharts-bar-rectangle:hover {
+  opacity: 0.8;
+  transition: opacity 0.2s ease;
+}
+
+.tesla-chart .recharts-line-dot:hover,
+.tesla-chart .recharts-area-dot:hover {
+  r: 6;
+  transition: r 0.2s ease;
+}
+
+.tesla-chart .recharts-pie-sector:hover {
+  transform: scale(1.02);
+  transition: transform 0.2s ease;
+}
+
+/* Chart Tooltip Enhancements */
+.tesla-chart .recharts-tooltip-wrapper .recharts-default-tooltip {
+  background: rgba(15, 23, 42, 0.95) !important;
+  border: 1px solid rgba(34, 211, 238, 0.3) !important;
+  border-radius: 8px !important;
+  box-shadow: 
+    0 10px 25px rgba(0, 0, 0, 0.2),
+    0 0 20px rgba(34, 211, 238, 0.1) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.tesla-chart .recharts-tooltip-wrapper .recharts-tooltip-label {
+  color: #22d3ee !important;
+  font-weight: 600 !important;
+}
+
+.tesla-chart .recharts-tooltip-wrapper .recharts-tooltip-item {
+  color: rgba(248, 250, 252, 0.9) !important;
+}
+
+/* Chart Legend Enhancements */
+.tesla-chart .recharts-legend-wrapper .recharts-legend-item {
+  color: rgba(248, 250, 252, 0.7) !important;
+  font-size: 12px !important;
+}
+
+.tesla-chart .recharts-legend-wrapper .recharts-legend-item:hover {
+  color: #22d3ee !important;
+  transition: color 0.2s ease;
+}
+
+/* Chart Grid Enhancements */
+.tesla-chart .recharts-cartesian-grid-horizontal line,
+.tesla-chart .recharts-cartesian-grid-vertical line {
+  stroke: rgba(34, 211, 238, 0.1) !important;
+  stroke-dasharray: 2 2 !important;
+}
+
+/* Chart Axis Enhancements */
+.tesla-chart .recharts-xAxis .recharts-cartesian-axis-tick text,
+.tesla-chart .recharts-yAxis .recharts-cartesian-axis-tick text {
+  fill: rgba(248, 250, 252, 0.7) !important;
+  font-size: 12px !important;
+}
+
+.tesla-chart .recharts-xAxis .recharts-cartesian-axis-line,
+.tesla-chart .recharts-yAxis .recharts-cartesian-axis-line {
+  stroke: rgba(34, 211, 238, 0.2) !important;
+}
+
+/* Responsive Chart Adjustments */
+@media (max-width: 768px) {
+  .tesla-chart .recharts-legend-wrapper {
+    font-size: 10px !important;
+  }
+  
+  .tesla-chart .recharts-xAxis .recharts-cartesian-axis-tick text,
+  .tesla-chart .recharts-yAxis .recharts-cartesian-axis-tick text {
+    font-size: 10px !important;
+  }
+  
+  .tesla-chart-animate .recharts-bar-rectangle,
+  .tesla-chart-animate .recharts-line-curve,
+  .tesla-chart-animate .recharts-area-area,
+  .tesla-chart-animate .recharts-pie-sector {
+    animation-duration: 0.4s !important;
+  }
 }
 
 /* Success/Error Animations */
@@ -670,25 +859,156 @@
   animation: tesla-quantum 3s ease-in-out infinite;
 }
 
-/* Energy Flow Animation */
-@keyframes tesla-energy-flow {
-  0% {
-    background-position: 0% 0%;
+/* Tesla Animation Engine Integration */
+.tesla-motion-teslaEntrance {
+  animation: tesla-entrance var(--tesla-animation-normal) var(--tesla-ease-tesla);
+}
+
+.tesla-motion-teslaGlow {
+  animation: tesla-glow 2s ease-in-out infinite alternate;
+}
+
+.tesla-motion-teslaCard {
+  transition: all var(--tesla-animation-normal) var(--tesla-ease-tesla);
+}
+
+.tesla-motion-teslaCard:hover {
+  transform: translateY(-2px) translateZ(0);
+  box-shadow: 0 8px 25px hsl(193 100% 55% / 0.15);
+}
+
+.tesla-motion-teslaSlideIn {
+  animation: tesla-slide-in 0.4s var(--tesla-ease-tesla);
+}
+
+.tesla-motion-teslaFadeIn {
+  animation: tesla-fade-in var(--tesla-animation-normal) ease-out;
+}
+
+.tesla-motion-teslaPulse {
+  animation: tesla-pulse 2s ease-in-out infinite;
+}
+
+.tesla-motion-teslaCounter {
+  animation: tesla-counter var(--tesla-animation-very-slow) var(--tesla-ease-tesla);
+}
+
+.tesla-motion-teslaEnergyFlow {
+  animation: tesla-energy-flow 4s ease infinite;
+}
+
+/* Tesla Card UX/UI Enhancements */
+.tesla-hover-lift {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tesla-hover-lift:hover {
+  transform: translateY(-4px) translateZ(0);
+}
+
+/* Tesla Scrollbar Styling */
+.tesla-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--tesla-electric-blue-400)) transparent;
+}
+
+.tesla-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.tesla-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tesla-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(var(--tesla-electric-blue-400));
+  border-radius: 3px;
+}
+
+.tesla-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--tesla-electric-blue-500));
+}
+
+/* Tesla Text Shadow Effects */
+.text-shadow-tesla-glow {
+  text-shadow: 0 0 10px hsl(var(--tesla-electric-blue-400));
+}
+
+/* Tesla Focus Ring Enhancement */
+.tesla-focus-ring {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.2s;
+}
+
+.tesla-focus-ring:focus-visible {
+  outline-color: hsl(var(--tesla-electric-blue-400));
+}
+
+/* Tesla Card Business Enhancement */
+.tesla-card-business {
+  background: linear-gradient(
+    135deg,
+    hsl(var(--tesla-bg-card)) 0%,
+    hsl(var(--tesla-electric-blue-950)) 50%,
+    hsl(var(--tesla-bg-card)) 100%
+  );
+  border: 1px solid hsl(var(--tesla-electric-blue-800));
+}
+
+/* Tesla Animation Engine Core Keyframes */
+@keyframes tesla-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-20px) translateZ(0);
   }
-  100% {
-    background-position: 100% 100%;
+  to {
+    opacity: 1;
+    transform: translateX(0) translateZ(0);
   }
 }
 
-.tesla-energy-flow {
+@keyframes tesla-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes tesla-counter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9) translateZ(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) translateZ(0);
+  }
+}
+
+/* Energy Flow Animation - Updated */
+@keyframes tesla-energy-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.tesla-energy-flow,
+.tesla-motion-teslaEnergyFlow {
   background: linear-gradient(
-    45deg,
-    rgba(34, 211, 238, 0.1),
-    rgba(251, 146, 60, 0.1),
-    rgba(34, 211, 238, 0.1)
+    270deg,
+    hsl(193 100% 55%),
+    hsl(200 100% 60%),
+    hsl(145 85% 45%),
+    hsl(193 100% 55%)
   );
   background-size: 400% 400%;
-  animation: tesla-energy-flow 3s ease infinite;
+  animation: tesla-energy-flow 4s ease infinite;
 }
 
 /* Digital Noise Effect */
@@ -794,8 +1114,183 @@
 .tesla-loading-dots > div:nth-child(2) { animation-delay: 0.16s; }
 .tesla-loading-dots > div:nth-child(3) { animation-delay: 0.32s; }
 
-/* Print Mode */
-@media print {
+/* Tesla Skeleton Animations */
+@keyframes tesla-skeleton-wave {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.tesla-skeleton-wave {
+  position: relative;
+  overflow: hidden;
+}
+
+.tesla-skeleton-wave::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(34, 211, 238, 0.2),
+    transparent
+  );
+  animation: tesla-skeleton-wave 2s ease-in-out infinite;
+}
+
+@keyframes tesla-skeleton-electric {
+  0%, 100% {
+    box-shadow: 
+      0 0 5px rgba(34, 211, 238, 0.2),
+      inset 0 0 5px rgba(34, 211, 238, 0.1);
+  }
+  50% {
+    box-shadow: 
+      0 0 15px rgba(34, 211, 238, 0.4),
+      inset 0 0 10px rgba(34, 211, 238, 0.2);
+  }
+}
+
+.tesla-skeleton-electric {
+  animation: tesla-skeleton-electric 1.5s ease-in-out infinite;
+}
+
+/* Tesla Animation Performance Optimization Classes */
+
+/* Performance Quality Levels */
+.tesla-quality-ultra {
+  animation-duration: 1s;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: transform, opacity, filter;
+}
+
+.tesla-quality-high {
+  animation-duration: 0.8s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform, opacity;
+}
+
+.tesla-quality-medium {
+  animation-duration: 0.5s;
+  animation-timing-function: ease-out;
+  will-change: transform;
+}
+
+.tesla-quality-low {
+  animation-duration: 0.3s;
+  animation-timing-function: ease;
+  will-change: auto;
+}
+
+.tesla-quality-minimal {
+  animation: none !important;
+  transition: opacity 0.1s ease !important;
+  will-change: auto;
+  transform: none !important;
+}
+
+/* Tesla Animation Priority Classes */
+.tesla-priority-critical {
+  animation-delay: 0s !important;
+  z-index: 1000;
+}
+
+.tesla-priority-high {
+  animation-delay: 0.05s;
+  z-index: 100;
+}
+
+.tesla-priority-medium {
+  animation-delay: 0.1s;
+  z-index: 10;
+}
+
+.tesla-priority-low {
+  animation-delay: 0.2s;
+  z-index: 1;
+}
+
+/* GPU Acceleration Classes */
+.tesla-gpu-accelerated {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+  will-change: transform;
+}
+
+.tesla-gpu-layer {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
+
+/* Animation State Classes */
+.tesla-animated {
+  animation-play-state: running;
+}
+
+.tesla-static {
+  animation-play-state: paused;
+  animation: none !important;
+  transition: none !important;
+}
+
+.tesla-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.tesla-hidden {
+  opacity: 0;
+  transform: translateY(20px) scale(0.95);
+}
+
+/* Performance Monitoring Classes */
+.tesla-performance-warning {
+  border: 2px solid #f59e0b !important;
+  animation-duration: 0.2s !important;
+}
+
+.tesla-performance-critical {
+  border: 2px solid #ef4444 !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Adaptive Animation Duration */
+.tesla-adaptive-duration {
+  animation-duration: var(--tesla-adaptive-duration, 0.3s);
+}
+
+/* Low Performance Device Optimizations */
+@media (max-device-width: 768px) and (max-device-height: 1024px) {
+  .tesla-motion,
+  .tesla-chart-animate {
+    animation-duration: 0.3s !important;
+    animation-iteration-count: 1 !important;
+  }
+  
+  .tesla-glow,
+  .tesla-pulse,
+  .tesla-electric {
+    animation: none !important;
+  }
+}
+
+/* Battery Saving Mode */
+@media (prefers-reduced-motion: reduce), 
+       (max-device-width: 480px),
+       .tesla-battery-save {
   .tesla-motion,
   .tesla-glow,
   .tesla-pulse,
@@ -808,9 +1303,409 @@
   .tesla-energy-flow,
   .tesla-noise {
     animation: none !important;
+    transition: opacity 0.1s ease !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+}
+
+/* Animation Pause Control */
+.tesla-animations-paused * {
+  animation-play-state: paused !important;
+}
+
+/* Performance Debug Classes */
+.tesla-debug-fps::before {
+  content: 'FPS: ' attr(data-fps);
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.8);
+  color: #22d3ee;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-family: monospace;
+  z-index: 10000;
+}
+
+.tesla-debug-gpu::after {
+  content: 'GPU: ' attr(data-gpu-tier);
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.8);
+  color: #10b981;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-family: monospace;
+  z-index: 10000;
+}
+
+/* Animation Load Balancing */
+.tesla-animation-queue {
+  animation-delay: calc(var(--queue-position, 0) * 0.1s);
+}
+
+/* Memory Efficient Animations */
+.tesla-memory-efficient {
+  contain: layout style paint;
+  transform: translateZ(0);
+}
+
+.tesla-memory-efficient:not(.animating) {
+  will-change: auto;
+}
+
+/* Tesla Stagger Children Enhancement */
+.tesla-stagger-children > * {
+  animation-delay: calc(var(--stagger-index, 0) * var(--stagger-delay, 0.1s));
+  animation-fill-mode: both;
+}
+
+/* Chart Performance Optimizations */
+.tesla-chart-hidden {
+  display: none;
+}
+
+.tesla-chart-visible {
+  display: block;
+  animation: tesla-chart-fade-in 0.3s ease-out;
+}
+
+@keyframes tesla-chart-fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Tesla Loading Performance States */
+.tesla-loading-optimized {
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  animation-duration: var(--loading-duration, 2s);
+}
+
+.tesla-loading-reduced {
+  animation-iteration-count: 1;
+  animation-duration: 0.5s;
+}
+
+/* Print Mode */
+@media print {
+  .tesla-motion,
+  .tesla-glow,
+  .tesla-pulse,
+  .tesla-loader,
+  .tesla-electric,
+  .tesla-matrix,
+  .tesla-charging,
+  .tesla-hologram,
+  .tesla-quantum,
+  .tesla-energy-flow,
+  .tesla-noise,
+  .tesla-optimized-animation {
+    animation: none !important;
     transition: none !important;
     transform: none !important;
     box-shadow: none !important;
     filter: none !important;
+    will-change: auto !important;
+  }
+}
+
+/* Tesla Input 專用動畫 */
+
+/* Input Focus Electric Border Effect */
+@keyframes tesla-input-electric-border {
+  0% {
+    box-shadow: 
+      0 0 0 1px rgba(34, 211, 238, 0.3),
+      0 0 20px rgba(34, 211, 238, 0.1);
+  }
+  50% {
+    box-shadow: 
+      0 0 0 2px rgba(34, 211, 238, 0.6),
+      0 0 30px rgba(34, 211, 238, 0.3);
+  }
+  100% {
+    box-shadow: 
+      0 0 0 1px rgba(34, 211, 238, 0.3),
+      0 0 20px rgba(34, 211, 238, 0.1);
+  }
+}
+
+.tesla-input-electric-focus {
+  animation: tesla-input-electric-border 2s ease-in-out infinite;
+}
+
+/* Input Error Shake Animation */
+@keyframes tesla-input-error-shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+.tesla-input-error {
+  animation: tesla-input-error-shake 0.5s ease-in-out;
+}
+
+/* Input Success Pulse */
+@keyframes tesla-input-success-pulse {
+  0% {
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+  }
+  100% {
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.4);
+  }
+}
+
+.tesla-input-success {
+  animation: tesla-input-success-pulse 1s ease-in-out;
+}
+
+/* Input Label Float Animation */
+@keyframes tesla-label-float-up {
+  from {
+    transform: translateY(0) scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(-100%) scale(0.875);
+    opacity: 1;
+  }
+}
+
+@keyframes tesla-label-float-down {
+  from {
+    transform: translateY(-100%) scale(0.875);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 0.7;
+  }
+}
+
+.tesla-label-float-up {
+  animation: tesla-label-float-up 0.2s ease-out forwards;
+}
+
+.tesla-label-float-down {
+  animation: tesla-label-float-down 0.2s ease-out forwards;
+}
+
+/* Input Ripple Effect */
+.tesla-input-ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.tesla-input-ripple::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(34, 211, 238, 0.3);
+  transform: translate(-50%, -50%);
+  animation: tesla-ripple-expand 0.6s ease-out;
+}
+
+@keyframes tesla-ripple-expand {
+  to {
+    width: 300px;
+    height: 300px;
+    opacity: 0;
+  }
+}
+
+/* Input Loading Dots */
+.tesla-input-loading {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.tesla-input-loading-dot {
+  width: 4px;
+  height: 4px;
+  background: #22d3ee;
+  border-radius: 50%;
+  animation: tesla-input-loading-bounce 1.4s ease-in-out infinite both;
+}
+
+.tesla-input-loading-dot:nth-child(1) { animation-delay: -0.32s; }
+.tesla-input-loading-dot:nth-child(2) { animation-delay: -0.16s; }
+.tesla-input-loading-dot:nth-child(3) { animation-delay: 0s; }
+
+@keyframes tesla-input-loading-bounce {
+  0%, 80%, 100% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Input Search Results Slide In */
+@keyframes tesla-search-results-slide-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tesla-search-results {
+  animation: tesla-search-results-slide-in 0.3s ease-out;
+}
+
+/* Input Character Counter */
+.tesla-input-counter {
+  position: absolute;
+  bottom: -1.5rem;
+  right: 0;
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+  transition: color 0.3s ease;
+}
+
+.tesla-input-counter.warning {
+  color: hsl(var(--warning));
+}
+
+.tesla-input-counter.error {
+  color: hsl(var(--destructive));
+}
+
+/* Input Micro Interactions */
+.tesla-input-container {
+  position: relative;
+}
+
+.tesla-input-container:hover .tesla-input {
+  border-color: rgba(34, 211, 238, 0.5);
+}
+
+/* Input Scan Line Effect */
+@keyframes tesla-input-scan {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.tesla-input-scan::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    #22d3ee,
+    transparent
+  );
+  animation: tesla-input-scan 2s linear infinite;
+}
+
+/* Input Typing Indicator */
+@keyframes tesla-typing-pulse {
+  0%, 60%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.tesla-typing-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  background: rgba(34, 211, 238, 0.1);
+  border-radius: 12px;
+  font-size: 0.75rem;
+  color: #22d3ee;
+}
+
+.tesla-typing-indicator::after {
+  content: '';
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  border-radius: 50%;
+  animation: tesla-typing-pulse 1.5s ease-in-out infinite;
+}
+
+/* Input Password Strength Indicator */
+.tesla-password-strength {
+  display: flex;
+  gap: 2px;
+  margin-top: 0.5rem;
+}
+
+.tesla-password-strength-bar {
+  flex: 1;
+  height: 3px;
+  background: rgba(34, 211, 238, 0.1);
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+.tesla-password-strength-bar.weak {
+  background: #ef4444;
+}
+
+.tesla-password-strength-bar.medium {
+  background: #f59e0b;
+}
+
+.tesla-password-strength-bar.strong {
+  background: #10b981;
+}
+
+/* Input Accessibility Enhancements */
+.tesla-input:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tesla-input-electric-focus,
+  .tesla-input-error,
+  .tesla-input-success,
+  .tesla-label-float-up,
+  .tesla-label-float-down,
+  .tesla-search-results,
+  .tesla-input-scan,
+  .tesla-typing-indicator::after {
+    animation: none !important;
+  }
+}
+
+/* Input High Contrast Mode */
+@media (prefers-contrast: high) {
+  .tesla-input {
+    border-width: 2px;
+  }
+  
+  .tesla-input:focus {
+    border-width: 3px;
   }
 }

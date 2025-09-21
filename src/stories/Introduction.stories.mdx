@@ -1,0 +1,154 @@
+{/* Introduction.stories.mdx */}
+
+import { Meta } from '@storybook/blocks';
+import { TeslaButton } from '@/components/ui/TeslaButton';
+import { TeslaCard } from '@/components/ui/TeslaCard';
+
+<Meta title="Tesla Design System/Introduction" />
+
+# 🚀 Tesla 設計系統
+
+歡迎來到 Tesla 風格的企業級設計系統！這是一個基於 **《The Model》方法論** 打造的現代化業務分析平台，採用 Tesla 設計語言和企業級架構模式。
+
+## ✨ 設計理念
+
+### 🎯 Tesla 品牌精神
+- **未來感與創新**: 採用 Tesla 經典的極簡設計和未來科技美學
+- **性能至上**: 每個組件都經過性能優化，確保流暢的用戶體驗
+- **智能化**: 內建智能動畫、自適應主題和無障礙支援
+- **企業級**: 針對商業應用場景，提供專業的數據視覺化組件
+
+### 🌟 核心特色
+1. **完整的動畫系統**: GPU 加速動畫，支援性能自適應
+2. **智能主題切換**: 支援亮色/暗色/系統主題
+3. **企業級組件**: KPI 卡片、圖表、載入管理等業務組件
+4. **無障礙友好**: 遵循 WCAG 2.1 AA 標準
+5. **TypeScript 優先**: 完整的型別定義和 IntelliSense 支援
+
+## 🎨 設計語言
+
+### 色彩系統
+我們的色彩系統以 Tesla 品牌色為核心：
+
+<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '16px', margin: '24px 0' }}>
+  <div style={{ padding: '20px', backgroundColor: '#00d4ff', color: '#000', borderRadius: '8px', textAlign: 'center' }}>
+    <strong>Electric Blue</strong><br/>
+    #00d4ff
+  </div>
+  <div style={{ padding: '20px', backgroundColor: '#00ff88', color: '#000', borderRadius: '8px', textAlign: 'center' }}>
+    <strong>Neon Green</strong><br/>
+    #00ff88
+  </div>
+  <div style={{ padding: '20px', backgroundColor: '#0a0a0a', color: '#fff', borderRadius: '8px', textAlign: 'center' }}>
+    <strong>Deep Space</strong><br/>
+    #0a0a0a
+  </div>
+  <div style={{ padding: '20px', backgroundColor: '#ffffff', color: '#000', borderRadius: '8px', textAlign: 'center' }}>
+    <strong>Pure White</strong><br/>
+    #ffffff
+  </div>
+</div>
+
+### 字體系統
+- **主要字體**: Inter（現代無襯線字體）
+- **代碼字體**: JetBrains Mono（等寬字體）
+- **字體層級**: 8 個語義化層級，從 xs 到 4xl
+
+### 間距系統
+基於 8px 網格系統，提供一致的視覺節奏：
+- **基礎單位**: 8px
+- **常用間距**: 4px, 8px, 16px, 24px, 32px, 48px, 64px, 96px
+
+## 🛠️ 組件架構
+
+### 基礎組件 (Foundation)
+- **TeslaButton**: 三種變體的按鈕系統
+- **TeslaCard**: 靈活的卡片容器
+- **TeslaInput**: 表單輸入組件
+
+### 業務組件 (Business)
+- **TeslaKPICard**: 企業級 KPI 指標卡片
+- **Tesla Charts**: Recharts 整合的圖表系統
+
+### 系統組件 (System)
+- **載入管理**: 智能載入狀態和進度控制
+- **錯誤處理**: 完整的錯誤邊界和恢復機制
+- **動畫引擎**: Tesla 風格動畫和轉場效果
+
+## 📱 響應式設計
+
+設計系統完全支援響應式設計，提供以下斷點：
+
+| 斷點 | 尺寸 | 設備 |
+|------|------|------|
+| sm | 640px+ | 大型手機 |
+| md | 768px+ | 平板 |
+| lg | 1024px+ | 筆記型電腦 |
+| xl | 1280px+ | 桌面電腦 |
+| 2xl | 1536px+ | 大型顯示器 |
+
+## 🚀 快速開始
+
+### 基本使用
+
+```typescript
+import { TeslaButton, TeslaCard } from '@/components/ui';
+
+function MyComponent() {
+  return (
+    <TeslaCard title="歡迎使用">
+      <p>這是一個 Tesla 風格的卡片組件</p>
+      <TeslaButton variant="primary">
+        開始探索
+      </TeslaButton>
+    </TeslaCard>
+  );
+}
+```
+
+### 主題配置
+
+```typescript
+import { TeslaThemeProvider } from '@/components/theme';
+
+function App() {
+  return (
+    <TeslaThemeProvider defaultTheme="dark">
+      <MyApp />
+    </TeslaThemeProvider>
+  );
+}
+```
+
+## 🎭 互動範例
+
+<div style={{ margin: '32px 0' }}>
+  <TeslaCard title="互動示範" className="max-w-md">
+    <p style={{ marginBottom: '16px' }}>體驗 Tesla 設計系統的互動效果：</p>
+    <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+      <TeslaButton variant="primary">主要按鈕</TeslaButton>
+      <TeslaButton variant="secondary">次要按鈕</TeslaButton>
+      <TeslaButton variant="outline">外框按鈕</TeslaButton>
+    </div>
+  </TeslaCard>
+</div>
+
+## 📚 更多資源
+
+- **組件文檔**: 瀏覽左側導航查看各組件的詳細文檔
+- **設計原則**: 了解 Tesla 設計系統的核心原則
+- **使用指南**: 學習如何在專案中整合設計系統
+- **最佳實踐**: 掌握組件使用的最佳實踐
+
+## 🤝 貢獻
+
+我們歡迎社群貢獻！如果您發現問題或有改進建議：
+
+1. 🐛 **回報 Bug**: 在 GitHub Issues 中回報問題
+2. 💡 **功能建議**: 提出新功能或改進建議
+3. 📝 **文檔改進**: 幫助改善文檔和範例
+4. 🧪 **測試擴展**: 增加測試覆蓋率
+
+---
+
+*建立於 Tesla 的創新精神之上，為企業級應用而生。*

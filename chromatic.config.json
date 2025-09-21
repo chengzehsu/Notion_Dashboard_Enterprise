@@ -1,0 +1,28 @@
+{
+  "projectToken": "${CHROMATIC_PROJECT_TOKEN}",
+  "buildScriptName": "build-storybook",
+  "storybookBaseDir": "./",
+  "storybookConfigDir": ".storybook",
+  "storybookBuildDir": "storybook-static",
+  "exitZeroOnChanges": true,
+  "exitOnceUploaded": true,
+  "allowConsoleErrors": false,
+  "debug": false,
+  "skip": "dependabot/**",
+  "ignoreLastBuildOnBranch": "main",
+  "autoAcceptChanges": "main",
+  "threshold": 0.2,
+  "diffThreshold": 0.063,
+  "externals": [
+    "public/**"
+  ],
+  "fileHashing": true,
+  "zip": true,
+  "junitReport": true,
+  "onlyChanged": true,
+  "traceChanged": "expanded",
+  "diagnostics": false,
+  "interactive": false,
+  "forceRebuild": false,
+  "preserveMissing": false
+}

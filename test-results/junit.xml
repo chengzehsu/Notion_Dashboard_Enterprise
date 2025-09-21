@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="1" failures="1" errors="0" time="0">
+    <testsuite name="src/__tests__/performance/animation-performance.test.ts" timestamp="2025-09-21T02:23:08.834Z" hostname="Cheng-Zes-Macbook.local" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="src/__tests__/performance/animation-performance.test.ts" name="src/__tests__/performance/animation-performance.test.ts" time="0">
+            <failure message="Transform failed with 1 error:
+/Users/user/Notion_Dashboard/src/__tests__/performance/animation-performance.test.ts:116:35: ERROR: Expected &quot;&gt;&quot; but found &quot;variant&quot;" type="Error">
+Error: Transform failed with 1 error:
+/Users/user/Notion_Dashboard/src/__tests__/performance/animation-performance.test.ts:116:35: ERROR: Expected &quot;&gt;&quot; but found &quot;variant&quot;
+  Plugin: vite:esbuild
+  File: /Users/user/Notion_Dashboard/src/__tests__/performance/animation-performance.test.ts:116:35
+  
+  Expected &quot;&gt;&quot; but found &quot;variant&quot;
+  114 |        const TestComponent = () =&gt; (
+  115 |          &lt;TeslaAnimationOptimizerProvider&gt;
+  116 |            &lt;TeslaOptimizedAnimation variant=&quot;entrance&quot; priority=&quot;high&quot;&gt;
+      |                                     ^
+  117 |              &lt;div data-testid=&quot;animated-element&quot;&gt;Test Content&lt;/div&gt;
+  118 |            &lt;/TeslaOptimizedAnimation&gt;
+  
+ ❯ failureErrorWithLog node_modules/esbuild/lib/main.js:1467:15
+ ❯ node_modules/esbuild/lib/main.js:736:50
+ ❯ responseCallbacks.&lt;computed&gt; node_modules/esbuild/lib/main.js:603:9
+ ❯ handleIncomingPacket node_modules/esbuild/lib/main.js:658:12
+ ❯ Socket.readFromStdout node_modules/esbuild/lib/main.js:581:7
+            </failure>
+        </testcase>
+    </testsuite>
+</testsuites>

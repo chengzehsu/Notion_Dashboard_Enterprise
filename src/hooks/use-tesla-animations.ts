@@ -56,7 +56,7 @@ export function useTeslaAnimation(config: TeslaAnimationConfig) {
   // 應用動畫類別
   const applyAnimationClass = useCallback((element: HTMLElement, animationType: TeslaAnimationType) => {
     const classMap = {
-      'entrance': 'tesla-bounce-in',
+      'entrance': 'tesla-animate-entrance',
       'hover': 'tesla-hover-lift',
       'magnetic': 'tesla-magnetic',
       'ripple': 'tesla-ripple',
@@ -71,7 +71,7 @@ export function useTeslaAnimation(config: TeslaAnimationConfig) {
       'particles': 'tesla-particles',
       'tilt-3d': 'tesla-tilt-3d',
       'counter': 'tesla-counter',
-      'success': 'tesla-success-bounce',
+      'success': 'tesla-success',
       'loading-dots': 'tesla-loading-dots'
     }
 
@@ -84,7 +84,7 @@ export function useTeslaAnimation(config: TeslaAnimationConfig) {
   // 移除動畫類別
   const removeAnimationClass = useCallback((element: HTMLElement, animationType: TeslaAnimationType) => {
     const classMap = {
-      'entrance': 'tesla-bounce-in',
+      'entrance': 'tesla-animate-entrance',
       'hover': 'tesla-hover-lift',
       'magnetic': 'tesla-magnetic',
       'ripple': 'tesla-ripple',
@@ -99,7 +99,7 @@ export function useTeslaAnimation(config: TeslaAnimationConfig) {
       'particles': 'tesla-particles',
       'tilt-3d': 'tesla-tilt-3d',
       'counter': 'tesla-counter',
-      'success': 'tesla-success-bounce',
+      'success': 'tesla-success',
       'loading-dots': 'tesla-loading-dots'
     }
 

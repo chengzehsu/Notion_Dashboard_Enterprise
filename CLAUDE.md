@@ -25,6 +25,74 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run test:e2e` - 執行端到端測試
 - `npm run test:ci` - CI/CD 測試流程
 
+### Tesla Spec Kit 指令 🚗
+基於 GitHub Spec Kit 方法論，為 Tesla 風格企業級開發提供結構化工作流程：
+
+#### 核心命令
+- `npm run spec` - 顯示 Spec Kit 主選單和幫助
+- `npm run spec:constitution` - 建立和管理專案憲章原則
+- `npm run spec:specify` - 定義和管理功能需求規格
+- `npm run spec:plan` - 創建和管理技術實施計劃
+- `npm run spec:tasks` - 生成和管理可執行任務清單
+- `npm run spec:implement` - 結構化實施流程和記錄管理
+
+#### 規格驅動開發工作流程
+```
+1️⃣ Constitution → 2️⃣ Specify → 3️⃣ Plan → 4️⃣ Tasks → 5️⃣ Implement
+```
+
+**工作流程說明:**
+1. **Constitution** (憲章): 建立專案核心原則、Tesla 設計標準、效能要求
+2. **Specify** (規格): 定義功能需求、用戶故事、Tesla UI/UX 規格
+3. **Plan** (計劃): 創建技術實施計劃、架構設計、Tesla 設計系統整合
+4. **Tasks** (任務): 生成可執行任務分解、管理依賴關係、同步 TodoWrite
+5. **Implement** (實施): 記錄實施進度、驗證結果、生成交付報告
+
+#### 常用範例
+```bash
+# 開始新功能開發流程
+npm run spec:constitution "建立新憲章"  # 設定專案標準
+npm run spec:specify "建立新功能規格"    # 定義功能需求
+npm run spec:plan "從規格生成計劃"       # 生成技術計劃
+npm run spec:tasks "從計劃生成任務"      # 分解執行任務
+npm run spec:implement "開始新實施"      # 開始結構化實施
+
+# 進度管理和追蹤
+npm run spec:tasks "更新任務狀態"        # 更新任務進度
+npm run spec:tasks "同步到 TodoWrite"    # 同步到 Claude Code 系統
+npm run spec:implement "記錄實施進度"    # 記錄開發進度
+
+# 驗證和報告
+npm run spec:constitution "驗證憲章合規性"  # 檢查專案合規
+npm run spec:plan "驗證計劃可行性"          # 驗證技術可行性
+npm run spec:implement "生成交付報告"       # 生成最終交付報告
+```
+
+#### Specs 目錄結構
+```
+specs/
+├── constitution.md           # 專案憲章 (核心原則和標準)
+├── specifications/          # 功能規格文檔
+│   ├── template.md         # 規格模板
+│   └── [feature-name].md   # 具體功能規格
+├── plans/                  # 技術實施計劃
+│   ├── template.md         # 計劃模板
+│   └── [feature-name].md   # 具體實施計劃
+├── tasks/                  # 任務分解清單
+│   ├── template.md         # 任務模板
+│   └── [feature-name].md   # 具體任務清單
+└── implementations/        # 實施記錄
+    ├── template.md         # 實施模板
+    └── [feature-name].md   # 具體實施記錄
+```
+
+#### Tesla Spec Kit 特色
+- **Tesla 設計整合**: 所有規格都包含 Tesla 設計系統要求
+- **企業級標準**: 支援 WCAG 2.1 AA、效能標準、安全要求
+- **角色化協作**: 整合 AGENTS.md 中的 11 個專業角色
+- **TodoWrite 同步**: 自動同步任務到 Claude Code 系統
+- **中文友善**: 完整支援中文規格文檔和互動介面
+
 ### 環境設定
 複製 `.env.local.example` 為 `.env.local` 並設定：
 ```bash

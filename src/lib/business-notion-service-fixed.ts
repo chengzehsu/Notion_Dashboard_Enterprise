@@ -405,6 +405,13 @@ export class BusinessNotionServiceFixed {
   clearCache(): void {
     this.notionService.clearCache();
   }
+
+  // ===== API 代理兼容方法 =====
+  async queryDatabase(databaseId: string, query?: any): Promise<ProcessedNotionData[]> {
+    return this.performanceMonitor.measureAsync('generic_query_database', async () => {
+      return this.notionService.queryDatabase(databaseId, query);
+    });
+  }
 }
 
 // 單例模式

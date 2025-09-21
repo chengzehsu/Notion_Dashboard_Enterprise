@@ -11,7 +11,7 @@ import { KPICards } from './core/KPICards'
 import { PipelineHealthSection } from './core/PipelineHealthSection'
 import { FinancialOverview } from './core/FinancialOverview'
 import { RealTimeIndicator } from '@/components/dashboard/real-time-indicator'
-import { TeslaLoadingSystem, TeslaLoadingError } from '@/components/loading/TeslaLoadingSystem'
+import TeslaLoadingSystem from '@/components/loading/TeslaLoadingSystem'
 import { useBusinessDashboardData } from '@/hooks/use-business-dashboard-data'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -104,24 +104,38 @@ function DashboardClientSimplified() {
 
   if (loading && !data) {
     return (
-      <TeslaLoadingSystem
-        isLoading={true}
-        progress={undefined}
-        estimatedTime={9000}
-        onComplete={() => {
-          console.log('Loading completed');
-        }}
-      />
+      <TeslaLoadingSystem>
+        <div className="p-8 text-center">載入中...</div>
+      </TeslaLoadingSystem>
     )
   }
 
   if (error && !data) {
     return (
-      <TeslaLoadingError
-        error={error}
-        onRetry={handleRefresh}
-        onCancel={() => window.location.reload()}
-      />
+      <div className="min-h-screen flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle className="text-red-600">載入錯誤</CardTitle>
+            <CardDescription>{error?.message || String(error)}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex gap-2">
+              <button 
+                onClick={handleRefresh}
+                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+              >
+                重試
+              </button>
+              <button 
+                onClick={() => window.location.reload()}
+                className="flex-1 px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700"
+              >
+                重載頁面
+              </button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     )
   }
 

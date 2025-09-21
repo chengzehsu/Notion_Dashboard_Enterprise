@@ -104,6 +104,14 @@ export function CustomerValueMatrixChart({ data, loading = false, className }: C
   };
 
   const totalValue = data.reduce((sum, d) => sum + d.totalValue, 0);
+  
+  // 按象限分組客戶數據
+  const matrixData = {
+    strategic: data.filter(d => d.category === 'strategic'),
+    development: data.filter(d => d.category === 'development'),
+    maintain: data.filter(d => d.category === 'maintain'),
+    monitor: data.filter(d => d.category === 'monitor'),
+  };
 
   // 自定義 Tooltip
   const CustomTooltip = ({ active, payload }: any) => {
@@ -223,48 +231,108 @@ export function CustomerValueMatrixChart({ data, loading = false, className }: C
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={500}>
-            <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
-              <QuadrantBackground />
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(59, 130, 246, 0.1)" />
-              
-              {/* X軸：機會評分 */}
-              <XAxis 
-                type="number" 
-                dataKey="x" 
-                domain={[0, 100]}
-                stroke="#64748b"
-                fontSize={12}
-                label={{ value: '機會評分 →', position: 'insideBottom', offset: -10 }}
-              />
-              
-              {/* Y軸：客戶價值（對數縮放） */}
-              <YAxis 
-                type="number" 
-                dataKey="y" 
-                domain={[0, 100]}
-                stroke="#64748b"
-                fontSize={12}
-                label={{ value: '客戶價值 →', angle: -90, position: 'insideLeft' }}
-              />
-              
-              {/* 象限分割線 */}
-              <ReferenceLine x={50} stroke="rgba(59, 130, 246, 0.3)" strokeDasharray="5 5" />
-              <ReferenceLine y={50} stroke="rgba(59, 130, 246, 0.3)" strokeDasharray="5 5" />
-              
-              <Tooltip content={<CustomTooltip />} />
-              
-              <Scatter data={scatterData} fill="#8884d8">
-                {scatterData.map((entry, index) => (
-                  <Cell 
-                    key={`cell-${index}`} 
-                    fill={entry.fill}
-                    className="hover:brightness-110 transition-all duration-200 cursor-pointer"
-                  />
+          {/* 客戶價值-機會散點圖 */}
+          <div className="h-[500px] mb-6">
+            <ResponsiveContainer width="100%" height="100%">
+              <ScatterChart
+                data={scatterData}
+                margin={{ top: 20, right: 20, bottom: 20, left: 20 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(156, 163, 175, 0.2)" />
+                <XAxis 
+                  type="number" 
+                  dataKey="x" 
+                  name="機會評分" 
+                  unit="%" 
+                  domain={[0, 100]}
+                  stroke="rgba(156, 163, 175, 0.7)"
+                />
+                <YAxis 
+                  type="number" 
+                  dataKey="y" 
+                  name="價值" 
+                  domain={[0, 100]}
+                  stroke="rgba(156, 163, 175, 0.7)"
+                />
+                <Tooltip content={<CustomTooltip />} />
+                
+                {/* 參考線 - 四象限分割 */}
+                <ReferenceLine x={50} stroke="rgba(59, 130, 246, 0.3)" strokeDasharray="5 5" />
+                <ReferenceLine y={50} stroke="rgba(59, 130, 246, 0.3)" strokeDasharray="5 5" />
+                
+                {/* 四象限背景標籤使用絕對定位 */}
+                
+                <Scatter dataKey="y" fill="#8884d8">
+                  {scatterData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.fill} />
+                  ))}
+                </Scatter>
+              </ScatterChart>
+            </ResponsiveContainer>
+          </div>
+          
+          {/* 四象限列表 */}
+          <div className="grid grid-cols-2 gap-4 h-[300px]">
+            {/* Strategic (高價值高機會) */}
+            <div className="p-4 border rounded-lg bg-green-50 dark:bg-green-950">
+              <h3 className="font-semibold text-green-700 dark:text-green-300 mb-3">Strategic (策略)</h3>
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {matrixData.strategic.map((customer, index) => (
+                  <div key={index} className="p-2 bg-white dark:bg-gray-800 rounded text-sm">
+                    <div className="font-medium">{customer.companyName}</div>
+                    <div className="text-xs text-muted-foreground">
+                      價值: {formatCurrency(customer.totalValue)} | 機會: {customer.opportunityScore}%
+                    </div>
+                  </div>
                 ))}
-              </Scatter>
-            </ScatterChart>
-          </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Development (高機會低價值) */}
+            <div className="p-4 border rounded-lg bg-blue-50 dark:bg-blue-950">
+              <h3 className="font-semibold text-blue-700 dark:text-blue-300 mb-3">Development (發展)</h3>
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {matrixData.development.map((customer, index) => (
+                  <div key={index} className="p-2 bg-white dark:bg-gray-800 rounded text-sm">
+                    <div className="font-medium">{customer.companyName}</div>
+                    <div className="text-xs text-muted-foreground">
+                      價值: {formatCurrency(customer.totalValue)} | 機會: {customer.opportunityScore}%
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Maintain (高價值低機會) */}
+            <div className="p-4 border rounded-lg bg-orange-50 dark:bg-orange-950">
+              <h3 className="font-semibold text-orange-700 dark:text-orange-300 mb-3">Maintain (維護)</h3>
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {matrixData.maintain.map((customer, index) => (
+                  <div key={index} className="p-2 bg-white dark:bg-gray-800 rounded text-sm">
+                    <div className="font-medium">{customer.companyName}</div>
+                    <div className="text-xs text-muted-foreground">
+                      價值: {formatCurrency(customer.totalValue)} | 機會: {customer.opportunityScore}%
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Monitor (低價值低機會) */}
+            <div className="p-4 border rounded-lg bg-gray-50 dark:bg-gray-900">
+              <h3 className="font-semibold text-gray-700 dark:text-gray-300 mb-3">Monitor (監控)</h3>
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {matrixData.monitor.map((customer, index) => (
+                  <div key={index} className="p-2 bg-white dark:bg-gray-800 rounded text-sm">
+                    <div className="font-medium">{customer.companyName}</div>
+                    <div className="text-xs text-muted-foreground">
+                      價值: {formatCurrency(customer.totalValue)} | 機會: {customer.opportunityScore}%
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
           
           {/* 象限標籤 */}
           <div className="relative -mt-6 px-4">

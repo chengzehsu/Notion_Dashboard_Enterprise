@@ -1,74 +1,64 @@
 /**
  * Tesla Design System - 企業級業務儀表板
  * 基於 Tesla 品牌美學和設計原則
+ * 
+ * 導入完整的 Tesla 色彩系統
  */
+
+/* 導入 Tesla 色彩系統 */
+@import './tesla-colors.css';
 
 /* ========================================
    1. 設計 Tokens - 核心變數系統
    ======================================== */
 
 :root {
-  /* Tesla 核心色彩系統 */
-  --tesla-electric-blue: 193 100% 55%;
-  --tesla-electric-blue-dark: 193 100% 45%;
-  --tesla-electric-blue-light: 193 100% 65%;
+  /* 語義化色彩 - 使用 Tesla 色彩系統 */
+  --color-primary: hsl(var(--tesla-brand-primary));
+  --color-primary-foreground: hsl(var(--tesla-brand-foreground));
+  --color-secondary: hsl(var(--tesla-bg-secondary));
+  --color-secondary-foreground: hsl(var(--tesla-fg-secondary));
   
-  --tesla-neon-green: 145 85% 45%;
-  --tesla-neon-green-dark: 145 85% 35%;
-  --tesla-neon-green-light: 145 85% 55%;
+  --color-success: hsl(var(--tesla-success));
+  --color-success-foreground: hsl(var(--tesla-success-fg));
+  --color-warning: hsl(var(--tesla-warning));
+  --color-warning-foreground: hsl(var(--tesla-warning-fg));
+  --color-destructive: hsl(var(--tesla-error));
+  --color-destructive-foreground: hsl(var(--tesla-error-fg));
+  --color-muted: hsl(var(--tesla-fg-muted));
+  --color-info: hsl(var(--tesla-info));
+  --color-info-foreground: hsl(var(--tesla-info-fg));
   
-  --tesla-energy-orange: 35 95% 58%;
-  --tesla-energy-orange-dark: 35 95% 48%;
-  --tesla-energy-orange-light: 35 95% 68%;
-  
-  --tesla-deep-space: 215 25% 4%;
-  --tesla-carbon-gray: 200 10% 20%;
-  --tesla-pearl-white: 0 0% 98%;
-  --tesla-silver-metallic: 210 8% 85%;
-  
-  /* 語義化色彩 */
-  --color-primary: hsl(var(--tesla-electric-blue));
-  --color-primary-foreground: hsl(var(--tesla-pearl-white));
-  --color-secondary: hsl(var(--tesla-carbon-gray));
-  --color-secondary-foreground: hsl(var(--tesla-silver-metallic));
-  
-  --color-success: hsl(var(--tesla-neon-green));
-  --color-warning: hsl(var(--tesla-energy-orange));
-  --color-destructive: 0 84% 60%;
-  --color-muted: hsl(var(--tesla-carbon-gray) / 0.6);
-  
-  /* 背景系統 */
-  --background: hsl(var(--tesla-deep-space));
-  --foreground: hsl(var(--tesla-pearl-white));
-  --card: hsl(var(--tesla-carbon-gray) / 0.3);
-  --card-foreground: hsl(var(--tesla-pearl-white));
-  --popover: hsl(var(--tesla-carbon-gray));
-  --popover-foreground: hsl(var(--tesla-pearl-white));
+  /* 背景系統 - 使用 Tesla 主題系統 */
+  --background: hsl(var(--tesla-bg-primary));
+  --foreground: hsl(var(--tesla-fg-primary));
+  --card: hsl(var(--tesla-bg-card));
+  --card-foreground: hsl(var(--tesla-fg-primary));
+  --popover: hsl(var(--tesla-bg-popover));
+  --popover-foreground: hsl(var(--tesla-fg-primary));
+  --modal: hsl(var(--tesla-bg-modal));
+  --modal-foreground: hsl(var(--tesla-fg-primary));
   
   /* 邊框和分隔線 */
-  --border: hsl(var(--tesla-carbon-gray) / 0.4);
-  --input: hsl(var(--tesla-carbon-gray) / 0.5);
-  --ring: hsl(var(--tesla-electric-blue));
+  --border: hsl(var(--tesla-border-primary));
+  --border-secondary: hsl(var(--tesla-border-secondary));
+  --input: hsl(var(--tesla-border-primary));
+  --ring: hsl(var(--tesla-border-focus));
   
-  /* Tesla 漸層系統 */
-  --gradient-electric: linear-gradient(135deg, 
-    hsl(var(--tesla-electric-blue)) 0%, 
-    hsl(var(--tesla-electric-blue-dark)) 100%);
-  --gradient-success: linear-gradient(135deg, 
-    hsl(var(--tesla-neon-green)) 0%, 
-    hsl(var(--tesla-neon-green-dark)) 100%);
-  --gradient-warning: linear-gradient(135deg, 
-    hsl(var(--tesla-energy-orange)) 0%, 
-    hsl(var(--tesla-energy-orange-dark)) 100%);
+  /* Tesla 漸層系統 - 使用新的色彩系統 */
+  --gradient-electric: var(--tesla-gradient-electric);
+  --gradient-success: var(--tesla-gradient-success);
+  --gradient-warning: var(--tesla-gradient-energy);
   --gradient-space: linear-gradient(135deg, 
     hsl(var(--tesla-deep-space)) 0%, 
-    hsl(var(--tesla-carbon-gray)) 100%);
+    hsl(var(--tesla-dark-matter)) 100%);
   
-  /* Tesla 光暈效果 */
-  --glow-electric: 0 0 30px hsl(var(--tesla-electric-blue) / 0.3);
-  --glow-success: 0 0 25px hsl(var(--tesla-neon-green) / 0.3);
-  --glow-warning: 0 0 25px hsl(var(--tesla-energy-orange) / 0.3);
-  --glow-soft: 0 0 20px hsl(var(--tesla-pearl-white) / 0.1);
+  /* Tesla 光暈效果 - 使用新的發光系統 */
+  --glow-electric: var(--tesla-glow-electric);
+  --glow-success: var(--tesla-glow-success);
+  --glow-warning: var(--tesla-glow-warning);
+  --glow-error: var(--tesla-glow-error);
+  --glow-soft: 0 0 20px hsl(var(--tesla-fg-primary) / 0.1);
   
   /* 字體系統 - Tesla Sans 風格 */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;

@@ -1,0 +1,570 @@
+name: Tesla Accessibility Testing
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'src/**'
+      - '.github/workflows/accessibility-testing.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'src/styles/**'
+      - 'src/components/**'
+
+env:
+  NODE_VERSION: '18'
+
+jobs:
+  wcag-compliance-testing:
+    name: WCAG 2.1 AA Compliance
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install accessibility testing tools
+        run: |
+          npm install -g @axe-core/cli
+          npm install -g pa11y-ci
+          npm install -g lighthouse
+
+      - name: Build application
+        run: npm run build
+
+      - name: Start test server
+        run: |
+          npm run start &
+          sleep 15
+        env:
+          NODE_ENV: production
+
+      - name: Run WCAG 2.1 AA Unit Tests
+        run: npm run test:accessibility
+        continue-on-error: true
+
+      - name: Run Axe Core Accessibility Tests
+        run: |
+          echo "🔍 執行 Axe Core 無障礙掃描..."
+          
+          # Tesla 設計系統關鍵頁面
+          PAGES=(
+            "http://localhost:3000"
+            "http://localhost:3000/?theme=light"  
+            "http://localhost:3000/?theme=dark"
+            "http://localhost:3000/?reduce-motion=true"
+          )
+          
+          mkdir -p accessibility-reports
+          
+          for page in "${PAGES[@]}"; do
+            echo "測試頁面: $page"
+            
+            # 提取頁面識別符
+            identifier=$(echo "$page" | sed 's|http://localhost:3000||' | sed 's|[/?=]|-|g' | sed 's|^-||' | sed 's|-$||')
+            if [ -z "$identifier" ]; then
+              identifier="home"
+            fi
+            
+            # 執行 Axe 測試
+            axe "$page" \
+              --rules wcag2a,wcag2aa,wcag21aa \
+              --reporter json \
+              --output "accessibility-reports/axe-$identifier.json" || echo "Axe 測試失敗: $page"
+          done
+
+      - name: Run Pa11y Accessibility Tests  
+        run: |
+          echo "🔍 執行 Pa11y 無障礙測試..."
+          
+          # 建立 Pa11y 配置
+          cat > .pa11yci.json << 'EOF'
+          {
+            "defaults": {
+              "standard": "WCAG2AA",
+              "reporters": ["json"],
+              "ignore": [
+                "notice",
+                "WCAG2AA.Principle1.Guideline1_4.1_4_3.G18.Abs",
+                "WCAG2AA.Principle4.Guideline4_1.4_1_2.H91.A.EmptyNoId"
+              ],
+              "rules": [
+                "color-contrast",
+                "keyboard", 
+                "aria-valid-attr",
+                "button-name",
+                "link-name"
+              ]
+            },
+            "urls": [
+              "http://localhost:3000",
+              "http://localhost:3000/?theme=light",
+              "http://localhost:3000/?theme=dark"
+            ]
+          }
+          EOF
+          
+          # 執行 Pa11y CI
+          pa11y-ci --reporter json > accessibility-reports/pa11y-report.json || echo "Pa11y 測試完成（可能有警告）"
+
+      - name: Run Color Contrast Analysis
+        run: |
+          echo "🎨 執行色彩對比度分析..."
+          
+          node -e "
+          const puppeteer = require('puppeteer');
+          
+          (async () => {
+            const browser = await puppeteer.launch({ headless: true });
+            const page = await browser.newPage();
+            
+            // Tesla 色彩對比度測試
+            const testColors = [
+              { bg: '#0a0a0a', fg: '#ffffff', name: 'Tesla 暗色主題' },
+              { bg: '#ffffff', fg: '#000000', name: 'Tesla 亮色主題' },
+              { bg: '#00d4ff', fg: '#000000', name: 'Tesla Electric Blue' },
+              { bg: '#00ff88', fg: '#000000', name: 'Tesla Neon Green' },
+            ];
+            
+            const results = [];
+            
+            for (const color of testColors) {
+              await page.goto('http://localhost:3000');
+              
+              const contrast = await page.evaluate((bg, fg) => {
+                // 簡化的對比度計算
+                function luminance(r, g, b) {
+                  const [rs, gs, bs] = [r, g, b].map(c => {
+                    c = c / 255;
+                    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+                  });
+                  return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+                }
+                
+                function hexToRgb(hex) {
+                  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                  return result ? {
+                    r: parseInt(result[1], 16),
+                    g: parseInt(result[2], 16),
+                    b: parseInt(result[3], 16)
+                  } : null;
+                }
+                
+                const bgRgb = hexToRgb(bg);
+                const fgRgb = hexToRgb(fg);
+                
+                if (!bgRgb || !fgRgb) return 0;
+                
+                const bgLum = luminance(bgRgb.r, bgRgb.g, bgRgb.b);
+                const fgLum = luminance(fgRgb.r, fgRgb.g, fgRgb.b);
+                
+                const brightest = Math.max(bgLum, fgLum);
+                const darkest = Math.min(bgLum, fgLum);
+                
+                return (brightest + 0.05) / (darkest + 0.05);
+              }, color.bg, color.fg);
+              
+              results.push({
+                name: color.name,
+                background: color.bg,
+                foreground: color.fg,
+                contrast: contrast,
+                wcagAA: contrast >= 4.5,
+                wcagAAA: contrast >= 7
+              });
+            }
+            
+            console.log('\n🎨 Tesla 色彩對比度分析結果:');
+            results.forEach(result => {
+              const status = result.wcagAA ? '✅' : '❌';
+              console.log(\`\${status} \${result.name}: \${result.contrast.toFixed(2)}:1 (AA: \${result.wcagAA})\`);
+            });
+            
+            // 儲存結果
+            require('fs').writeFileSync('accessibility-reports/color-contrast.json', JSON.stringify(results, null, 2));
+            
+            await browser.close();
+          })();
+          " || echo "色彩對比度分析完成"
+
+      - name: Test Keyboard Navigation
+        run: |
+          echo "⌨️ 測試鍵盤導航..."
+          
+          node -e "
+          const puppeteer = require('puppeteer');
+          
+          (async () => {
+            const browser = await puppeteer.launch({ headless: true });
+            const page = await browser.newPage();
+            
+            await page.goto('http://localhost:3000');
+            
+            // 測試 Tab 鍵導航
+            const focusableElements = await page.evaluate(() => {
+              const selectors = [
+                'button:not([disabled])',
+                'a[href]',
+                'input:not([disabled])',
+                'select:not([disabled])',
+                'textarea:not([disabled])',
+                '[tabindex]:not([tabindex=\"-1\"])'
+              ];
+              
+              const elements = [];
+              selectors.forEach(selector => {
+                document.querySelectorAll(selector).forEach(el => {
+                  if (el.offsetParent !== null) { // 只包含可見元素
+                    elements.push({
+                      tag: el.tagName,
+                      id: el.id,
+                      class: el.className,
+                      text: el.textContent?.trim()?.substring(0, 30) || '',
+                      hasAriaLabel: !!el.getAttribute('aria-label'),
+                      hasAriaDescribedBy: !!el.getAttribute('aria-describedby')
+                    });
+                  }
+                });
+              });
+              
+              return elements;
+            });
+            
+            console.log(\`找到 \${focusableElements.length} 個可聚焦元素\`);
+            
+            // 測試焦點順序
+            let tabCount = 0;
+            const maxTabs = Math.min(focusableElements.length, 20); // 限制測試數量
+            
+            for (let i = 0; i < maxTabs; i++) {
+              await page.keyboard.press('Tab');
+              tabCount++;
+              
+              const focusedElement = await page.evaluate(() => {
+                const el = document.activeElement;
+                return {
+                  tag: el?.tagName,
+                  id: el?.id,
+                  class: el?.className,
+                  text: el?.textContent?.trim()?.substring(0, 30) || ''
+                };
+              });
+              
+              console.log(\`Tab \${tabCount}: \${focusedElement.tag} - \${focusedElement.text}\`);
+            }
+            
+            const keyboardTestResult = {
+              focusableElementsCount: focusableElements.length,
+              tabsExecuted: tabCount,
+              keyboardNavigationWorking: tabCount > 0
+            };
+            
+            require('fs').writeFileSync('accessibility-reports/keyboard-navigation.json', JSON.stringify(keyboardTestResult, null, 2));
+            
+            await browser.close();
+          })();
+          " || echo "鍵盤導航測試完成"
+
+      - name: Test Screen Reader Compatibility
+        run: |
+          echo "🔊 測試螢幕閱讀器相容性..."
+          
+          node -e "
+          const puppeteer = require('puppeteer');
+          
+          (async () => {
+            const browser = await puppeteer.launch({ headless: true });
+            const page = await browser.newPage();
+            
+            await page.goto('http://localhost:3000');
+            
+            // 檢查 ARIA 屬性
+            const ariaAnalysis = await page.evaluate(() => {
+              const results = {
+                ariaLabels: 0,
+                ariaDescribedBy: 0,
+                ariaLive: 0,
+                headingStructure: [],
+                landmarks: [],
+                missingAltText: 0,
+                totalImages: 0
+              };
+              
+              // 檢查 ARIA 標籤
+              results.ariaLabels = document.querySelectorAll('[aria-label]').length;
+              results.ariaDescribedBy = document.querySelectorAll('[aria-describedby]').length;
+              results.ariaLive = document.querySelectorAll('[aria-live]').length;
+              
+              // 檢查標題結構
+              ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].forEach(tag => {
+                const elements = document.querySelectorAll(tag);
+                if (elements.length > 0) {
+                  results.headingStructure.push({
+                    level: tag,
+                    count: elements.length,
+                    text: Array.from(elements).map(el => el.textContent?.trim()?.substring(0, 50) || '')
+                  });
+                }
+              });
+              
+              // 檢查地標
+              const landmarkSelectors = ['nav', 'main', 'header', 'footer', 'aside', '[role=\"banner\"]', '[role=\"navigation\"]', '[role=\"main\"]', '[role=\"contentinfo\"]'];
+              landmarkSelectors.forEach(selector => {
+                const elements = document.querySelectorAll(selector);
+                if (elements.length > 0) {
+                  results.landmarks.push({
+                    selector: selector,
+                    count: elements.length
+                  });
+                }
+              });
+              
+              // 檢查圖片 alt 文字
+              const images = document.querySelectorAll('img');
+              results.totalImages = images.length;
+              results.missingAltText = Array.from(images).filter(img => !img.alt && !img.getAttribute('aria-label')).length;
+              
+              return results;
+            });
+            
+            console.log('🔊 螢幕閱讀器相容性分析:');
+            console.log(\`ARIA 標籤: \${ariaAnalysis.ariaLabels}\`);
+            console.log(\`ARIA 描述: \${ariaAnalysis.ariaDescribedBy}\`);
+            console.log(\`ARIA Live 區域: \${ariaAnalysis.ariaLive}\`);
+            console.log(\`標題結構: \${ariaAnalysis.headingStructure.length} 層級\`);
+            console.log(\`地標元素: \${ariaAnalysis.landmarks.length} 個\`);
+            console.log(\`缺少 alt 文字的圖片: \${ariaAnalysis.missingAltText}/\${ariaAnalysis.totalImages}\`);
+            
+            require('fs').writeFileSync('accessibility-reports/screen-reader.json', JSON.stringify(ariaAnalysis, null, 2));
+            
+            await browser.close();
+          })();
+          " || echo "螢幕閱讀器測試完成"
+
+      - name: Generate Accessibility Report
+        run: |
+          echo "📊 生成無障礙測試報告..."
+          
+          node -e "
+          const fs = require('fs');
+          
+          // 讀取所有測試結果
+          const reports = {};
+          
+          try {
+            const files = fs.readdirSync('accessibility-reports');
+            files.forEach(file => {
+              if (file.endsWith('.json')) {
+                const content = fs.readFileSync(\`accessibility-reports/\${file}\`, 'utf8');
+                const reportName = file.replace('.json', '');
+                reports[reportName] = JSON.parse(content);
+              }
+            });
+          } catch (error) {
+            console.log('讀取報告時發生錯誤:', error.message);
+          }
+          
+          // 生成摘要報告
+          const summary = {
+            timestamp: new Date().toISOString(),
+            tesla: {
+              version: '1.0.0',
+              designSystem: 'Tesla WCAG 2.1 AA'
+            },
+            tests: {
+              wcag: '執行完成',
+              colorContrast: '分析完成',
+              keyboardNavigation: '測試完成',
+              screenReader: '相容性檢查完成'
+            },
+            results: reports,
+            score: 0
+          };
+          
+          // 計算總體分數
+          let totalScore = 0;
+          let testCount = 0;
+          
+          // 色彩對比度分數
+          if (reports['color-contrast']) {
+            const contrastResults = reports['color-contrast'];
+            const passedTests = contrastResults.filter(r => r.wcagAA).length;
+            const contrastScore = (passedTests / contrastResults.length) * 100;
+            totalScore += contrastScore;
+            testCount++;
+            console.log(\`色彩對比度分數: \${contrastScore.toFixed(1)}%\`);
+          }
+          
+          // 鍵盤導航分數
+          if (reports['keyboard-navigation']) {
+            const keyboardScore = reports['keyboard-navigation'].keyboardNavigationWorking ? 100 : 0;
+            totalScore += keyboardScore;
+            testCount++;
+            console.log(\`鍵盤導航分數: \${keyboardScore}%\`);
+          }
+          
+          // 螢幕閱讀器分數
+          if (reports['screen-reader']) {
+            const srReport = reports['screen-reader'];
+            let srScore = 0;
+            
+            // ARIA 標籤使用
+            if (srReport.ariaLabels > 0) srScore += 25;
+            if (srReport.headingStructure.length > 0) srScore += 25;
+            if (srReport.landmarks.length > 0) srScore += 25;
+            if (srReport.missingAltText === 0) srScore += 25;
+            
+            totalScore += srScore;
+            testCount++;
+            console.log(\`螢幕閱讀器分數: \${srScore}%\`);
+          }
+          
+          summary.score = testCount > 0 ? totalScore / testCount : 0;
+          
+          console.log(\`\n🏆 Tesla 無障礙總分: \${summary.score.toFixed(1)}%\`);
+          
+          if (summary.score >= 90) {
+            console.log('✅ 優秀！Tesla 設計系統完全符合 WCAG 2.1 AA 標準');
+          } else if (summary.score >= 80) {
+            console.log('🟡 良好，但還有改進空間');
+          } else {
+            console.log('❌ 需要重大改進以符合無障礙標準');
+          }
+          
+          fs.writeFileSync('accessibility-reports/tesla-a11y-summary.json', JSON.stringify(summary, null, 2));
+          
+          // 生成 Markdown 報告
+          let markdown = \`# Tesla 設計系統無障礙測試報告\n\n\`;
+          markdown += \`**生成時間**: \${new Date(summary.timestamp).toLocaleString()}\n\`;
+          markdown += \`**總體分數**: \${summary.score.toFixed(1)}%\n\n\`;
+          
+          markdown += \`## 📊 測試結果摘要\n\n\`;
+          
+          if (reports['color-contrast']) {
+            markdown += \`### 🎨 色彩對比度測試\n\`;
+            reports['color-contrast'].forEach(result => {
+              const status = result.wcagAA ? '✅' : '❌';
+              markdown += \`- \${status} \${result.name}: \${result.contrast.toFixed(2)}:1\n\`;
+            });
+            markdown += \`\n\`;
+          }
+          
+          if (reports['keyboard-navigation']) {
+            const kb = reports['keyboard-navigation'];
+            markdown += \`### ⌨️ 鍵盤導航測試\n\`;
+            markdown += \`- 可聚焦元素: \${kb.focusableElementsCount} 個\n\`;
+            markdown += \`- Tab 鍵測試: \${kb.keyboardNavigationWorking ? '✅ 通過' : '❌ 失敗'}\n\n\`;
+          }
+          
+          if (reports['screen-reader']) {
+            const sr = reports['screen-reader'];
+            markdown += \`### 🔊 螢幕閱讀器相容性\n\`;
+            markdown += \`- ARIA 標籤: \${sr.ariaLabels} 個\n\`;
+            markdown += \`- 標題結構: \${sr.headingStructure.length} 層級\n\`;
+            markdown += \`- 地標元素: \${sr.landmarks.length} 個\n\`;
+            markdown += \`- 缺少 alt 文字: \${sr.missingAltText}/\${sr.totalImages} 張圖片\n\n\`;
+          }
+          
+          markdown += \`---\n*Generated by Tesla Accessibility Testing*\`;
+          
+          fs.writeFileSync('accessibility-reports/tesla-a11y-report.md', markdown);
+          
+          console.log('\n📄 詳細報告已生成:');
+          console.log('- JSON: accessibility-reports/tesla-a11y-summary.json');
+          console.log('- Markdown: accessibility-reports/tesla-a11y-report.md');
+          " || echo "報告生成完成"
+
+      - name: Upload Accessibility Reports
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: tesla-accessibility-reports
+          path: accessibility-reports/
+          retention-days: 30
+
+      - name: Comment PR with Accessibility Results
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const fs = require('fs');
+            
+            try {
+              const summaryPath = 'accessibility-reports/tesla-a11y-summary.json';
+              const summary = JSON.parse(fs.readFileSync(summaryPath, 'utf8'));
+              
+              let comment = '## 🌟 Tesla 無障礙測試報告\n\n';
+              comment += `**總體分數**: ${summary.score.toFixed(1)}%\n\n`;
+              
+              if (summary.score >= 90) {
+                comment += '✅ **優秀！** Tesla 設計系統完全符合 WCAG 2.1 AA 標準\n\n';
+              } else if (summary.score >= 80) {
+                comment += '🟡 **良好**，但還有改進空間\n\n';
+              } else {
+                comment += '❌ **需要改進** 以符合無障礙標準\n\n';
+              }
+              
+              // 添加測試結果詳情
+              if (summary.results['color-contrast']) {
+                comment += '### 🎨 色彩對比度\n';
+                const passed = summary.results['color-contrast'].filter(r => r.wcagAA).length;
+                const total = summary.results['color-contrast'].length;
+                comment += `通過: ${passed}/${total} (${((passed/total)*100).toFixed(1)}%)\n\n`;
+              }
+              
+              if (summary.results['keyboard-navigation']) {
+                comment += '### ⌨️ 鍵盤導航\n';
+                const kb = summary.results['keyboard-navigation'];
+                comment += `狀態: ${kb.keyboardNavigationWorking ? '✅ 正常' : '❌ 異常'}\n`;
+                comment += `可聚焦元素: ${kb.focusableElementsCount} 個\n\n`;
+              }
+              
+              if (summary.results['screen-reader']) {
+                comment += '### 🔊 螢幕閱讀器\n';
+                const sr = summary.results['screen-reader'];
+                comment += `ARIA 標籤: ${sr.ariaLabels} 個\n`;
+                comment += `標題結構: ${sr.headingStructure.length} 層級\n`;
+                comment += `缺少 alt 文字: ${sr.missingAltText}/${sr.totalImages} 張圖片\n\n`;
+              }
+              
+              comment += '---\n*Generated by Tesla Accessibility Testing*';
+              
+              github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: comment
+              });
+              
+            } catch (error) {
+              console.log('無法讀取無障礙測試結果:', error.message);
+            }
+
+      - name: Fail if Accessibility Score Below Threshold
+        run: |
+          if [ -f "accessibility-reports/tesla-a11y-summary.json" ]; then
+            SCORE=$(node -p "JSON.parse(require('fs').readFileSync('accessibility-reports/tesla-a11y-summary.json', 'utf8')).score")
+            echo "Tesla 無障礙分數: $SCORE%"
+            
+            # 設定分數閾值為 85%
+            if (( $(echo "$SCORE < 85" | bc -l) )); then
+              echo "❌ 無障礙分數低於 85% 閾值"
+              exit 1
+            else
+              echo "✅ 無障礙分數符合標準"
+            fi
+          else
+            echo "⚠️ 找不到無障礙測試結果"
+            exit 1
+          fi

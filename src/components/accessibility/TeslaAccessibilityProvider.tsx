@@ -37,14 +37,19 @@ export function TeslaAccessibilityProvider({ children }: { children: React.React
   const [preferences, setPreferences] = useState<AccessibilityPreferences>(defaultPreferences);
   const [isMounted, setIsMounted] = useState(false);
 
-  // Phase 1.4: 简化的客户端初始化
+  // SSR-safe 客戶端初始化：分兩階段避免水合錯誤
   useEffect(() => {
     setIsMounted(true);
+  }, []);
+
+  // 第二階段：延遲初始化避免 SSR 水合不一致
+  useEffect(() => {
+    if (!isMounted || typeof window === 'undefined') return;
     
-    // 简化的初始化，仅在客户端运行
-    if (typeof window !== 'undefined') {
+    // 使用 requestAnimationFrame 確保 DOM 完全載入
+    const initializePreferences = () => {
       try {
-        // 基本的媒体查询检测
+        // 延遲媒體查詢檢測，避免 SSR 不一致
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const highContrast = window.matchMedia('(prefers-contrast: high)').matches;
         
@@ -54,40 +59,52 @@ export function TeslaAccessibilityProvider({ children }: { children: React.React
           highContrast,
         };
 
-        // 简化的本地存储加载
-        const saved = localStorage.getItem('tesla-a11y-preferences');
-        if (saved) {
-          try {
+        // 安全的本地存儲加載
+        try {
+          const saved = localStorage.getItem('tesla-a11y-preferences');
+          if (saved) {
             const savedPrefs = JSON.parse(saved);
             initialPreferences = { ...initialPreferences, ...savedPrefs };
-          } catch (error) {
-            console.warn('Failed to load accessibility preferences:', error);
           }
+        } catch (error) {
+          console.warn('Failed to load accessibility preferences:', error);
         }
         
         setPreferences(initialPreferences);
       } catch (error) {
         console.warn('Failed to initialize accessibility preferences:', error);
       }
-    }
-  }, []);
+    };
 
-  // Phase 1.4: 简化的偏好应用逻辑
+    // 延遲到下一個動畫幀避免水合衝突
+    requestAnimationFrame(initializePreferences);
+  }, [isMounted]);
+
+  // SSR-safe 偏好應用邏輯：避免水合期間 DOM 修改衝突
   useEffect(() => {
-    if (!isMounted) return;
+    if (!isMounted || typeof window === 'undefined') return;
     
-    try {
-      // 保存到本地存储
-      localStorage.setItem('tesla-a11y-preferences', JSON.stringify(preferences));
-      
-      // 应用 CSS 类
-      const root = document.documentElement;
-      root.classList.toggle('tesla-reduce-motion', preferences.reduceMotion);
-      root.classList.toggle('tesla-high-contrast', preferences.highContrast);
-      root.classList.toggle('tesla-large-text', preferences.largeText);
-    } catch (error) {
-      console.warn('Failed to apply accessibility preferences:', error);
-    }
+    // 延遲 DOM 操作避免水合錯誤
+    const applyPreferences = () => {
+      try {
+        // 安全的本地存儲保存
+        localStorage.setItem('tesla-a11y-preferences', JSON.stringify(preferences));
+        
+        // 確保 DOM 穩定後再應用 CSS 類別
+        const root = document.documentElement;
+        if (root) {
+          root.classList.toggle('tesla-reduce-motion', preferences.reduceMotion);
+          root.classList.toggle('tesla-high-contrast', preferences.highContrast);
+          root.classList.toggle('tesla-large-text', preferences.largeText);
+        }
+      } catch (error) {
+        console.warn('Failed to apply accessibility preferences:', error);
+      }
+    };
+
+    // 微延遲確保水合完成
+    const timeoutId = setTimeout(applyPreferences, 100);
+    return () => clearTimeout(timeoutId);
   }, [preferences, isMounted]);
 
   // Phase 1.4: 简化的偏好更新函数

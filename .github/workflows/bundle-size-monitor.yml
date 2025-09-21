@@ -1,0 +1,340 @@
+name: Tesla Bundle Size Monitor
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'next.config.js'
+      - 'webpack.optimization.config.js'
+
+env:
+  NODE_VERSION: '18'
+
+jobs:
+  bundle-size-analysis:
+    name: Bundle Size Analysis
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: npm run build
+        env:
+          NODE_ENV: production
+
+      - name: Run Tesla Bundle Analysis
+        run: npm run bundle:full
+        continue-on-error: true
+
+      - name: Check Bundle Size Limits
+        run: |
+          echo "🔍 檢查 Tesla Bundle 大小限制..."
+          
+          # 設定大小限制 (位元組)
+          MAX_MAIN_BUNDLE=512000     # 500KB
+          MAX_TOTAL_SIZE=1048576     # 1MB
+          MAX_CSS_SIZE=102400        # 100KB
+          
+          # 檢查主要 Bundle
+          if [ -d ".next/static" ]; then
+            MAIN_BUNDLE=$(find .next/static -name "*.js" | head -1)
+            if [ -f "$MAIN_BUNDLE" ]; then
+              MAIN_SIZE=$(stat -c%s "$MAIN_BUNDLE")
+              echo "📦 主要 Bundle 大小: $(($MAIN_SIZE / 1024))KB"
+              
+              if [ $MAIN_SIZE -gt $MAX_MAIN_BUNDLE ]; then
+                echo "❌ 主要 Bundle 超過限制: $(($MAIN_SIZE / 1024))KB > $(($MAX_MAIN_BUNDLE / 1024))KB"
+                exit 1
+              else
+                echo "✅ 主要 Bundle 大小符合限制"
+              fi
+            fi
+          fi
+          
+          # 檢查總體大小
+          if [ -d ".next/static" ]; then
+            TOTAL_SIZE=$(du -sb .next/static | cut -f1)
+            echo "📊 總 Bundle 大小: $(($TOTAL_SIZE / 1024))KB"
+            
+            if [ $TOTAL_SIZE -gt $MAX_TOTAL_SIZE ]; then
+              echo "❌ 總 Bundle 超過限制: $(($TOTAL_SIZE / 1024))KB > $(($MAX_TOTAL_SIZE / 1024))KB"
+              exit 1
+            else
+              echo "✅ 總 Bundle 大小符合限制"
+            fi
+          fi
+
+      - name: Run Bundle Performance Tests
+        run: npm run test:bundle
+        continue-on-error: true
+
+      - name: Generate Bundle Report
+        run: |
+          echo "📄 生成 Bundle 報告..."
+          
+          # 創建報告目錄
+          mkdir -p bundle-reports
+          
+          # 生成大小報告
+          if [ -d ".next/static" ]; then
+            echo "# Tesla Bundle 分析報告" > bundle-reports/size-report.md
+            echo "" >> bundle-reports/size-report.md
+            echo "## 📊 Bundle 大小統計" >> bundle-reports/size-report.md
+            echo "" >> bundle-reports/size-report.md
+            
+            # JavaScript 檔案
+            echo "### JavaScript 檔案" >> bundle-reports/size-report.md
+            find .next/static -name "*.js" -exec ls -lh {} \; | awk '{print "- " $9 ": " $5}' >> bundle-reports/size-report.md
+            
+            # CSS 檔案
+            echo "" >> bundle-reports/size-report.md
+            echo "### CSS 檔案" >> bundle-reports/size-report.md
+            find .next/static -name "*.css" -exec ls -lh {} \; | awk '{print "- " $9 ": " $5}' >> bundle-reports/size-report.md
+            
+            # 總計
+            TOTAL_SIZE=$(du -sh .next/static | cut -f1)
+            echo "" >> bundle-reports/size-report.md
+            echo "### 📈 總計" >> bundle-reports/size-report.md
+            echo "- **總 Bundle 大小**: $TOTAL_SIZE" >> bundle-reports/size-report.md
+            echo "- **生成時間**: $(date)" >> bundle-reports/size-report.md
+          fi
+
+      - name: Compare with Previous Build
+        run: |
+          echo "🔄 與前次建置比較..."
+          
+          # 如果是 PR，與 main 分支比較
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "📊 PR Bundle 大小變化分析"
+            
+            # 儲存當前大小
+            CURRENT_SIZE=$(du -sb .next/static 2>/dev/null | cut -f1 || echo "0")
+            echo "CURRENT_BUNDLE_SIZE=$CURRENT_SIZE" >> $GITHUB_ENV
+            
+            # 切換到 main 分支建置比較
+            git checkout origin/main
+            npm ci
+            npm run build || echo "Main 分支建置失敗"
+            
+            MAIN_SIZE=$(du -sb .next/static 2>/dev/null | cut -f1 || echo "0")
+            echo "MAIN_BUNDLE_SIZE=$MAIN_SIZE" >> $GITHUB_ENV
+            
+            # 計算差異
+            DIFF=$(($CURRENT_SIZE - $MAIN_SIZE))
+            PERCENT_CHANGE=$(awk "BEGIN {printf \"%.1f\", ($DIFF / $MAIN_SIZE) * 100}")
+            
+            echo "📈 Bundle 大小變化:"
+            echo "- Main 分支: $(($MAIN_SIZE / 1024))KB"
+            echo "- 當前 PR: $(($CURRENT_SIZE / 1024))KB"
+            echo "- 差異: $(($DIFF / 1024))KB ($PERCENT_CHANGE%)"
+            
+            # 如果增加超過 10%，發出警告
+            if [ $DIFF -gt $((MAIN_SIZE / 10)) ]; then
+              echo "⚠️ Bundle 大小增加超過 10%，請檢查是否必要"
+            fi
+          fi
+
+      - name: Upload Bundle Analysis
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: tesla-bundle-analysis
+          path: |
+            bundle-reports/
+            bundle-analysis/
+            .next/static/
+          retention-days: 30
+
+      - name: Comment PR with Bundle Analysis
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const fs = require('fs');
+            
+            let comment = '## 🚀 Tesla Bundle 分析報告\n\n';
+            
+            // 讀取報告檔案
+            try {
+              const report = fs.readFileSync('bundle-reports/size-report.md', 'utf8');
+              comment += report;
+            } catch (error) {
+              comment += '無法讀取 Bundle 報告\n';
+            }
+            
+            // 添加大小比較
+            const currentSize = process.env.CURRENT_BUNDLE_SIZE || '0';
+            const mainSize = process.env.MAIN_BUNDLE_SIZE || '0';
+            
+            if (currentSize !== '0' && mainSize !== '0') {
+              const diff = parseInt(currentSize) - parseInt(mainSize);
+              const percentChange = ((diff / parseInt(mainSize)) * 100).toFixed(1);
+              
+              comment += '\n## 📊 與 Main 分支比較\n';
+              comment += `- Main 分支: ${Math.round(parseInt(mainSize) / 1024)}KB\n`;
+              comment += `- 當前 PR: ${Math.round(parseInt(currentSize) / 1024)}KB\n`;
+              comment += `- 變化: ${Math.round(diff / 1024)}KB (${percentChange}%)\n`;
+              
+              if (diff > parseInt(mainSize) * 0.1) {
+                comment += '\n⚠️ **警告**: Bundle 大小增加超過 10%\n';
+              } else if (diff < 0) {
+                comment += '\n✅ **太好了**: Bundle 大小有所減少\n';
+              }
+            }
+            
+            comment += '\n---\n*Generated by Tesla Bundle Monitor*';
+            
+            // 發布評論
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+  tree-shaking-analysis:
+    name: Tree Shaking Analysis
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Analyze Tree Shaking
+        run: |
+          echo "🌳 分析 Tree Shaking 效果..."
+          
+          # 建置應用程式
+          npm run build
+          
+          # 檢查關鍵庫的 Tree Shaking
+          echo "📚 檢查關鍵庫 Tree Shaking..."
+          
+          # Lodash 檢查
+          if grep -r "lodash" .next/static/chunks/ >/dev/null 2>&1; then
+            echo "⚠️ 發現 Lodash 使用，檢查是否為 ES 模組版本"
+          fi
+          
+          # Date-fns 檢查
+          if grep -r "date-fns" .next/static/chunks/ >/dev/null 2>&1; then
+            echo "📅 發現 Date-fns 使用"
+          fi
+          
+          # Recharts 檢查
+          if grep -r "recharts" .next/static/chunks/ >/dev/null 2>&1; then
+            echo "📊 發現 Recharts 使用"
+          fi
+
+      - name: Check Tesla Components Usage
+        run: |
+          echo "🚗 檢查 Tesla 組件使用情況..."
+          
+          # 掃描 Tesla 組件
+          TESLA_COMPONENTS=(
+            "TeslaButton"
+            "TeslaCard" 
+            "TeslaKPICard"
+            "TeslaLoader"
+            "TeslaSkeleton"
+            "TeslaErrorBoundary"
+          )
+          
+          for component in "${TESLA_COMPONENTS[@]}"; do
+            if find src/ -name "*.tsx" -o -name "*.ts" | xargs grep -l "$component" >/dev/null 2>&1; then
+              echo "✅ $component: 有使用"
+            else
+              echo "⚠️ $component: 未使用，可考慮移除"
+            fi
+          done
+
+      - name: Performance Budget Check
+        run: |
+          echo "💰 效能預算檢查..."
+          
+          # 設定效能預算
+          MAX_FCP=1200          # First Contentful Paint < 1.2s
+          MAX_LCP=2500          # Largest Contentful Paint < 2.5s
+          MAX_BUNDLE=500        # Bundle Size < 500KB
+          
+          # 檢查 Bundle 大小
+          if [ -d ".next/static" ]; then
+            BUNDLE_SIZE=$(du -sk .next/static | cut -f1)
+            echo "📦 Bundle 大小: ${BUNDLE_SIZE}KB"
+            
+            if [ $BUNDLE_SIZE -gt $MAX_BUNDLE ]; then
+              echo "❌ Bundle 大小超過效能預算: ${BUNDLE_SIZE}KB > ${MAX_BUNDLE}KB"
+              exit 1
+            else
+              echo "✅ Bundle 大小符合效能預算"
+            fi
+          fi
+
+  lighthouse-ci:
+    name: Lighthouse Performance
+    runs-on: ubuntu-latest
+    needs: bundle-size-analysis
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: npm run build
+
+      - name: Start application
+        run: |
+          npm run start &
+          sleep 10
+        env:
+          NODE_ENV: production
+
+      - name: Run Lighthouse CI
+        run: |
+          npx @lhci/cli@0.12.x autorun
+        env:
+          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+          LHCI_TOKEN: ${{ secrets.LHCI_TOKEN }}
+
+      - name: Upload Lighthouse Reports
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
+          retention-days: 30
