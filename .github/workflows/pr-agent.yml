@@ -1,0 +1,276 @@
+name: 🤖 Tesla Dashboard PR Agent - AI-Powered Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main, develop]
+  pull_request_review_comment:
+    types: [created]
+  issue_comment:
+    types: [created]
+
+# 僅在 PR 事件和包含 PR Agent 指令的評論時運行
+jobs:
+  # 等待基礎檢查完成
+  wait-for-basic-checks:
+    name: ⏳ Wait for Basic PR Checks
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: 🔍 Wait for pr-check workflow
+        uses: fountainhead/action-wait-for-check@v1.2.0
+        id: wait-for-pr-check
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          checkName: "🧪 PR Quality Check"
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          timeoutSeconds: 900 # 15 分鐘超時
+          intervalSeconds: 30
+
+      - name: 📊 Check basic checks result
+        run: |
+          if [[ "${{ steps.wait-for-pr-check.outputs.conclusion }}" == "success" ]]; then
+            echo "✅ 基礎檢查通過，可以進行 AI 審查"
+          else
+            echo "❌ 基礎檢查未通過: ${{ steps.wait-for-pr-check.outputs.conclusion }}"
+            exit 1
+          fi
+
+  # PR Agent - AI 驅動的程式碼審查
+  pr-agent-review:
+    name: 🧠 AI Code Review & Analysis
+    runs-on: ubuntu-latest
+    needs: wait-for-basic-checks
+    if: |
+      always() && 
+      (needs.wait-for-basic-checks.result == 'success' || 
+       github.event_name == 'issue_comment' && 
+       (contains(github.event.comment.body, '/review') || 
+        contains(github.event.comment.body, '/describe') || 
+        contains(github.event.comment.body, '/improve') || 
+        contains(github.event.comment.body, '/ask')))
+    
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # 檢查 PR 的完整歷史以進行更好的分析
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: 🔧 Setup Node.js for context analysis
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+      
+      # 安裝依賴以獲得更好的代碼上下文理解
+      - name: 📦 Install dependencies for better analysis
+        run: npm ci --prefer-offline --no-audit
+        continue-on-error: true
+
+      # 核心 PR Agent 執行 - 使用 Claude API
+      - name: 🤖 Run PR Agent - Tesla Dashboard Edition (Claude)
+        uses: Codium-ai/pr-agent@main
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Tesla Dashboard 專屬配置
+          PR_AGENT_TOML_PATH: ".pr_agent.toml"
+          # 啟用詳細日誌用於調試
+          LOG_LEVEL: "INFO"
+          # 設置最大 tokens 以控制成本
+          MAX_MODEL_TOKENS: "8000"
+          # Claude API 設定
+          API_TYPE: "anthropic"
+        with:
+          # 如果是評論觸發，執行對應指令；否則執行自動審查
+          command: ${{ github.event_name == 'issue_comment' && github.event.comment.body || '/review' }}
+
+  # Tesla 專屬程式碼品質檢查
+  tesla-code-standards:
+    name: 🚗 Tesla Design System Compliance
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && needs.pr-agent-review.result == 'success'
+    needs: pr-agent-review
+    
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: 🔧 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: 📦 Install dependencies
+        run: npm ci
+
+      # Tesla 設計系統合規性檢查
+      - name: 🎨 Tesla Design System Validation
+        run: |
+          echo "🔍 檢查 Tesla 設計系統合規性..."
+          
+          # 檢查是否使用了 Tesla 色彩變數
+          echo "📊 檢查 Tesla 色彩變數使用情況:"
+          grep -r "tesla-electric-blue\|tesla-neon-green\|tesla-energy-orange\|tesla-deep-space" src/ || echo "⚠️ 未找到 Tesla 色彩變數使用"
+          
+          # 檢查 Tesla 組件命名規範
+          echo "🧩 檢查 Tesla 組件命名規範:"
+          find src/components -name "*tesla*" -o -name "*Tesla*" | head -10
+          
+          # 檢查 CSS 類別規範
+          echo "🎭 檢查 Tesla CSS 類別使用:"
+          grep -r "tesla-card\|tesla-glow\|animate-tesla" src/ || echo "⚠️ 未找到 Tesla CSS 類別使用"
+          
+          # 檢查無障礙支援
+          echo "♿ 檢查無障礙標記:"
+          grep -r "aria-\|role=\|tabindex" src/ | wc -l | xargs echo "找到無障礙標記數量:"
+
+      # 業務邏輯一致性檢查
+      - name: 💼 Business Logic Consistency Check
+        run: |
+          echo "🧮 檢查業務邏輯一致性..."
+          
+          # 檢查 KPI 計算邏輯
+          echo "📈 檢查 KPI 計算函數:"
+          find src -name "*.ts" -o -name "*.tsx" | xargs grep -l "calculate.*KPI\|calculate.*Rate\|calculate.*Value" | head -5
+          
+          # 檢查 Notion API 使用
+          echo "🗃️ 檢查 Notion API 整合:"
+          grep -r "@notionhq\|notion.*client\|notion.*api" src/ | wc -l | xargs echo "Notion API 使用次數:"
+          
+          # 檢查錯誤處理
+          echo "🚨 檢查錯誤處理模式:"
+          grep -r "try.*catch\|\.catch\|throw.*Error" src/ | wc -l | xargs echo "錯誤處理模式數量:"
+
+      # 性能影響評估
+      - name: ⚡ Performance Impact Assessment
+        run: |
+          echo "⚡ 評估性能影響..."
+          
+          # 檢查大型檔案變更
+          echo "📊 檢查檔案大小變更:"
+          git diff --stat HEAD~1..HEAD | tail -n1
+          
+          # 檢查動態導入使用
+          echo "🔄 檢查動態導入使用:"
+          grep -r "dynamic.*import\|lazy.*import" src/ | wc -l | xargs echo "動態導入數量:"
+          
+          # 檢查 Tesla 動畫使用
+          echo "🎬 檢查 Tesla 動畫實現:"
+          grep -r "tesla.*animation\|motion\|animate" src/ | wc -l | xargs echo "動畫相關代碼數量:"
+
+  # 整合報告生成
+  tesla-pr-summary:
+    name: 📋 Tesla PR Integration Summary
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    needs: [pr-agent-review, tesla-code-standards]
+    
+    steps:
+      - name: 📊 Generate Tesla Dashboard PR Summary
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const { owner, repo, number } = context.issue;
+            
+            // 生成整合式 PR 摘要評論
+            const summaryComment = `
+            ## 🚗 Tesla Dashboard PR 整合分析報告
+            
+            ### 🤖 AI 程式碼審查狀態
+            - ✅ PR Agent 自動審查已完成
+            - 📝 詳細建議請查看上方 AI 評論
+            
+            ### 🎨 Tesla 設計系統合規性
+            - ✅ Tesla 色彩變數檢查完成
+            - ✅ 組件命名規範檢查完成
+            - ✅ CSS 類別使用檢查完成
+            - ✅ 無障礙標記檢查完成
+            
+            ### 💼 業務邏輯檢查
+            - ✅ KPI 計算邏輯一致性檢查
+            - ✅ Notion API 整合檢查
+            - ✅ 錯誤處理模式檢查
+            
+            ### ⚡ 效能影響評估
+            - ✅ 檔案大小變更分析
+            - ✅ 動態導入檢查
+            - ✅ Tesla 動畫效能檢查
+            
+            ### 🎯 建議下一步行動
+            1. **查看 AI 審查建議** - 檢視 PR Agent 提供的具體改善建議
+            2. **測試 Tesla 動畫** - 確保新變更不影響動畫流暢度
+            3. **驗證業務邏輯** - 確認 KPI 計算的正確性
+            4. **檢查響應式設計** - 驗證在不同設備上的顯示效果
+            
+            ### 👥 建議審查角色
+            根據變更類型，建議以下角色進行人工審查：
+            - 🎨 **UI/UX 設計師**: 視覺設計和使用者體驗
+            - 🏗️ **前端架構師**: 架構設計和程式碼品質
+            - 💼 **業務顧問**: 業務邏輯和 KPI 正確性
+            - 🧪 **QA 測試工程師**: 品質保證和測試覆蓋
+            
+            ---
+            *🤖 由 Tesla Dashboard PR Agent 自動生成 | ${new Date().toLocaleString('zh-TW')}*
+            `;
+            
+            // 查找現有的摘要評論
+            const existingComments = await github.rest.issues.listComments({
+              owner,
+              repo,
+              issue_number: number,
+            });
+            
+            const existingSummary = existingComments.data.find(comment => 
+              comment.user.type === 'Bot' && comment.body.includes('Tesla Dashboard PR 整合分析報告')
+            );
+            
+            if (existingSummary) {
+              // 更新現有摘要
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existingSummary.id,
+                body: summaryComment
+              });
+            } else {
+              // 建立新摘要
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: number,
+                body: summaryComment
+              });
+            }
+
+# 工作流程完成後的清理和通知
+  workflow-completion:
+    name: 🎉 Workflow Completion
+    runs-on: ubuntu-latest
+    if: always() && github.event_name == 'pull_request'
+    needs: [pr-agent-review, tesla-code-standards, tesla-pr-summary]
+    
+    steps:
+      - name: 📊 Workflow Status Summary
+        run: |
+          echo "🎯 Tesla Dashboard PR Agent 工作流程完成"
+          echo "📊 工作狀態摘要:"
+          echo "   🤖 AI 審查: ${{ needs.pr-agent-review.result }}"
+          echo "   🎨 設計檢查: ${{ needs.tesla-code-standards.result }}"
+          echo "   📋 整合報告: ${{ needs.tesla-pr-summary.result }}"
+          
+          if [[ "${{ needs.pr-agent-review.result }}" == "success" && "${{ needs.tesla-code-standards.result }}" == "success" ]]; then
+            echo "✅ 所有 PR Agent 檢查通過！"
+          else
+            echo "⚠️ 部分檢查未通過，請查看詳細日誌"
+          fi

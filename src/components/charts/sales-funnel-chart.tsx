@@ -72,12 +72,12 @@ export function SalesFunnelChart({
         <ResponsiveContainer width="100%" height={300}>
           <PieChart>
             <Pie
-              data={data}
+              data={data as any}
               cx="50%"
               cy="50%"
               labelLine={false}
-              label={({ stage, percent }) => 
-                percent > 5 ? `${stage} ${(percent * 100).toFixed(0)}%` : ''
+              label={({ stage, percent }: any) => 
+                percent > 0.05 ? `${stage} ${(percent * 100).toFixed(0)}%` : ''
               }
               outerRadius={100}
               fill="#8884d8"

@@ -1,0 +1,604 @@
+/**
+ * Tesla 動畫效能優化器
+ * 
+ * 互動設計師專用 - 自動效能調整和硬體能力檢測
+ * 提供智能降級機制和動畫品質分級系統
+ */
+
+'use client';
+
+import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
+import { TeslaAnimationMonitor, TeslaAnimationConfig, TeslaAnimationMetrics } from '@/lib/performance/animation-monitor';
+
+export interface TeslaOptimizedAnimationProps {
+  children: React.ReactNode;
+  variant?: 'entrance' | 'exit' | 'hover' | 'focus' | 'loading' | 'data-update';
+  priority?: 'critical' | 'high' | 'medium' | 'low';
+  fallback?: React.ReactNode;
+  onPerformanceWarning?: (warning: string) => void;
+  className?: string;
+  style?: React.CSSProperties;
+  disabled?: boolean;
+}
+
+export interface TeslaAnimationQuality {
+  level: 'ultra' | 'high' | 'medium' | 'low' | 'minimal';
+  settings: {
+    enableTransforms: boolean;
+    enableOpacity: boolean;
+    enableFilters: boolean;
+    enableShadows: boolean;
+    enableGradients: boolean;
+    maxDuration: number;
+    maxDelay: number;
+    enableGPULayers: boolean;
+  };
+}
+
+/**
+ * Tesla 動畫品質分級系統
+ */
+const TESLA_QUALITY_LEVELS: Record<string, TeslaAnimationQuality> = {
+  ultra: {
+    level: 'ultra',
+    settings: {
+      enableTransforms: true,
+      enableOpacity: true,
+      enableFilters: true,
+      enableShadows: true,
+      enableGradients: true,
+      maxDuration: 2000,
+      maxDelay: 500,
+      enableGPULayers: true,
+    }
+  },
+  high: {
+    level: 'high',
+    settings: {
+      enableTransforms: true,
+      enableOpacity: true,
+      enableFilters: true,
+      enableShadows: false,
+      enableGradients: true,
+      maxDuration: 1000,
+      maxDelay: 300,
+      enableGPULayers: true,
+    }
+  },
+  medium: {
+    level: 'medium',
+    settings: {
+      enableTransforms: true,
+      enableOpacity: true,
+      enableFilters: false,
+      enableShadows: false,
+      enableGradients: false,
+      maxDuration: 500,
+      maxDelay: 200,
+      enableGPULayers: true,
+    }
+  },
+  low: {
+    level: 'low',
+    settings: {
+      enableTransforms: true,
+      enableOpacity: false,
+      enableFilters: false,
+      enableShadows: false,
+      enableGradients: false,
+      maxDuration: 300,
+      maxDelay: 100,
+      enableGPULayers: false,
+    }
+  },
+  minimal: {
+    level: 'minimal',
+    settings: {
+      enableTransforms: false,
+      enableOpacity: false,
+      enableFilters: false,
+      enableShadows: false,
+      enableGradients: false,
+      maxDuration: 0,
+      maxDelay: 0,
+      enableGPULayers: false,
+    }
+  }
+};
+
+/**
+ * Tesla 動畫變體定義
+ */
+const TESLA_OPTIMIZED_VARIANTS = {
+  entrance: {
+    ultra: {
+      initial: { opacity: 0, scale: 0.9, rotateX: -10, y: 20 },
+      animate: { opacity: 1, scale: 1, rotateX: 0, y: 0 },
+      transition: { duration: 0.6, ease: [0.23, 1, 0.32, 1] }
+    },
+    high: {
+      initial: { opacity: 0, scale: 0.95, y: 15 },
+      animate: { opacity: 1, scale: 1, y: 0 },
+      transition: { duration: 0.4, ease: [0.23, 1, 0.32, 1] }
+    },
+    medium: {
+      initial: { opacity: 0, y: 10 },
+      animate: { opacity: 1, y: 0 },
+      transition: { duration: 0.3, ease: 'easeOut' }
+    },
+    low: {
+      initial: { y: 5 },
+      animate: { y: 0 },
+      transition: { duration: 0.2, ease: 'easeOut' }
+    },
+    minimal: {
+      initial: {},
+      animate: {},
+      transition: { duration: 0 }
+    }
+  },
+  hover: {
+    ultra: {
+      whileHover: { 
+        scale: 1.05, 
+        rotateY: 5,
+        boxShadow: '0 20px 40px rgba(0, 212, 255, 0.3)',
+        filter: 'brightness(1.1)'
+      },
+      transition: { duration: 0.3, ease: 'easeOut' }
+    },
+    high: {
+      whileHover: { 
+        scale: 1.03, 
+        boxShadow: '0 10px 20px rgba(0, 212, 255, 0.2)' 
+      },
+      transition: { duration: 0.2, ease: 'easeOut' }
+    },
+    medium: {
+      whileHover: { scale: 1.02 },
+      transition: { duration: 0.15, ease: 'easeOut' }
+    },
+    low: {
+      whileHover: { scale: 1.01 },
+      transition: { duration: 0.1, ease: 'easeOut' }
+    },
+    minimal: {
+      whileHover: {},
+      transition: { duration: 0 }
+    }
+  },
+  loading: {
+    ultra: {
+      animate: {
+        rotate: [0, 360],
+        scale: [1, 1.1, 1],
+        filter: [
+          'hue-rotate(0deg) brightness(1)',
+          'hue-rotate(180deg) brightness(1.2)',
+          'hue-rotate(360deg) brightness(1)'
+        ]
+      },
+      transition: { duration: 2, repeat: Infinity, ease: 'linear' }
+    },
+    high: {
+      animate: {
+        rotate: [0, 360],
+        scale: [1, 1.05, 1]
+      },
+      transition: { duration: 1.5, repeat: Infinity, ease: 'linear' }
+    },
+    medium: {
+      animate: { rotate: [0, 360] },
+      transition: { duration: 1, repeat: Infinity, ease: 'linear' }
+    },
+    low: {
+      animate: { opacity: [0.5, 1, 0.5] },
+      transition: { duration: 1, repeat: Infinity, ease: 'easeInOut' }
+    },
+    minimal: {
+      animate: {},
+      transition: { duration: 0 }
+    }
+  }
+};
+
+/**
+ * Tesla 效能優化器 Context
+ */
+interface TeslaOptimizerContextType {
+  quality: TeslaAnimationQuality;
+  metrics: TeslaAnimationMetrics | null;
+  config: TeslaAnimationConfig;
+  updateQuality: (level: string) => void;
+  registerElement: (element: HTMLElement, type: string) => void;
+  unregisterElement: (element: HTMLElement) => void;
+}
+
+const TeslaOptimizerContext = React.createContext<TeslaOptimizerContextType | null>(null);
+
+/**
+ * Tesla 動畫優化器 Provider
+ */
+export function TeslaAnimationOptimizerProvider({ children }: { children: React.ReactNode }) {
+  const [monitor] = useState(() => TeslaAnimationMonitor.getInstance());
+  const [quality, setQuality] = useState<TeslaAnimationQuality>(TESLA_QUALITY_LEVELS.high);
+  const [metrics, setMetrics] = useState<TeslaAnimationMetrics | null>(null);
+  const [config, setConfig] = useState<TeslaAnimationConfig>(monitor.getCurrentConfig());
+  const activeAnimations = useRef(new Set<HTMLElement>());
+  const qualityCheckInterval = useRef<NodeJS.Timeout>();
+
+  // 監控效能並自動調整品質
+  useEffect(() => {
+    const handleMetricsUpdate = (newMetrics: TeslaAnimationMetrics) => {
+      setMetrics(newMetrics);
+      
+      // 自動品質調整邏輯
+      const shouldDowngrade = 
+        newMetrics.averageFPS < 30 || 
+        newMetrics.frameDrops > 5 || 
+        newMetrics.gpuMemoryUsage > 80;
+        
+      const shouldUpgrade = 
+        newMetrics.averageFPS > 55 && 
+        newMetrics.frameDrops < 2 && 
+        newMetrics.gpuMemoryUsage < 40;
+
+      if (shouldDowngrade && quality.level !== 'minimal') {
+        const levels = ['ultra', 'high', 'medium', 'low', 'minimal'];
+        const currentIndex = levels.indexOf(quality.level);
+        if (currentIndex < levels.length - 1) {
+          const newLevel = levels[currentIndex + 1];
+          console.warn(`🎭 Tesla Animation: 降級至 ${newLevel} 品質`);
+          setQuality(TESLA_QUALITY_LEVELS[newLevel]);
+        }
+      } else if (shouldUpgrade && quality.level !== 'ultra') {
+        const levels = ['minimal', 'low', 'medium', 'high', 'ultra'];
+        const currentIndex = levels.indexOf(quality.level);
+        if (currentIndex < levels.length - 1) {
+          const newLevel = levels[currentIndex + 1];
+          console.log(`🎭 Tesla Animation: 升級至 ${newLevel} 品質`);
+          setQuality(TESLA_QUALITY_LEVELS[newLevel]);
+        }
+      }
+    };
+
+    monitor.addObserver(handleMetricsUpdate);
+    
+    // 定期檢查品質設定
+    qualityCheckInterval.current = setInterval(() => {
+      const currentMetrics = monitor.getCurrentMetrics();
+      if (currentMetrics) {
+        handleMetricsUpdate(currentMetrics);
+      }
+    }, 2000);
+
+    return () => {
+      monitor.removeObserver(handleMetricsUpdate);
+      if (qualityCheckInterval.current) {
+        clearInterval(qualityCheckInterval.current);
+      }
+    };
+  }, [monitor, quality.level]);
+
+  // 監控配置變化
+  useEffect(() => {
+    setConfig(monitor.getCurrentConfig());
+  }, [monitor]);
+
+  const updateQuality = useCallback((level: string) => {
+    if (TESLA_QUALITY_LEVELS[level]) {
+      setQuality(TESLA_QUALITY_LEVELS[level]);
+      console.log(`🎭 Tesla Animation: 手動設定品質為 ${level}`);
+    }
+  }, []);
+
+  const registerElement = useCallback((element: HTMLElement, type: string) => {
+    activeAnimations.current.add(element);
+    monitor.registerAnimation(element, type);
+    
+    // 檢查是否過載
+    if (activeAnimations.current.size > 10) {
+      console.warn('🚨 Tesla Animation: 動畫元素過多，可能影響效能');
+    }
+  }, [monitor]);
+
+  const unregisterElement = useCallback((element: HTMLElement) => {
+    activeAnimations.current.delete(element);
+    monitor.unregisterAnimation(element);
+  }, [monitor]);
+
+  const contextValue = useMemo(() => ({
+    quality,
+    metrics,
+    config,
+    updateQuality,
+    registerElement,
+    unregisterElement
+  }), [quality, metrics, config, updateQuality, registerElement, unregisterElement]);
+
+  return (
+    <TeslaOptimizerContext.Provider value={contextValue}>
+      {children}
+    </TeslaOptimizerContext.Provider>
+  );
+}
+
+/**
+ * Tesla 優化器 Hook
+ */
+export function useTeslaOptimizer() {
+  const context = React.useContext(TeslaOptimizerContext);
+  if (!context) {
+    throw new Error('useTeslaOptimizer must be used within TeslaAnimationOptimizerProvider');
+  }
+  return context;
+}
+
+/**
+ * Tesla 優化動畫組件
+ */
+export function TeslaOptimizedAnimation({
+  children,
+  variant = 'entrance',
+  priority = 'medium',
+  fallback,
+  onPerformanceWarning,
+  className = '',
+  style = {},
+  disabled = false
+}: TeslaOptimizedAnimationProps) {
+  const { quality, registerElement, unregisterElement } = useTeslaOptimizer();
+  const elementRef = useRef<HTMLDivElement>(null);
+  const [shouldAnimate, setShouldAnimate] = useState(true);
+  const [isVisible, setIsVisible] = useState(false);
+
+  // 根據品質設定決定是否啟用動畫
+  useEffect(() => {
+    if (disabled) {
+      setShouldAnimate(false);
+      return;
+    }
+
+    // 檢查品質設定
+    const qualitySettings = quality.settings;
+    
+    // 如果是最低品質，可能完全禁用動畫
+    if (quality.level === 'minimal') {
+      setShouldAnimate(false);
+      return;
+    }
+
+    // 根據優先級和品質決定
+    const priorityThresholds = {
+      critical: ['minimal'],
+      high: ['minimal', 'low'],
+      medium: ['minimal', 'low', 'medium'],
+      low: ['minimal', 'low', 'medium', 'high']
+    };
+
+    setShouldAnimate(!priorityThresholds[priority].includes(quality.level));
+  }, [quality, priority, disabled]);
+
+  // 註冊/取消註冊動畫元素
+  useEffect(() => {
+    if (elementRef.current && shouldAnimate) {
+      registerElement(elementRef.current, variant);
+      
+      return () => {
+        if (elementRef.current) {
+          unregisterElement(elementRef.current);
+        }
+      };
+    }
+  }, [shouldAnimate, variant, registerElement, unregisterElement]);
+
+  // Intersection Observer 用於延遲載入動畫
+  useEffect(() => {
+    if (!shouldAnimate || !elementRef.current) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(elementRef.current);
+
+    return () => observer.disconnect();
+  }, [shouldAnimate]);
+
+  // 效能監控
+  useEffect(() => {
+    if (!shouldAnimate) return;
+
+    const startTime = performance.now();
+    
+    return () => {
+      const duration = performance.now() - startTime;
+      if (duration > quality.settings.maxDuration && onPerformanceWarning) {
+        onPerformanceWarning(`動畫執行時間過長: ${duration.toFixed(1)}ms`);
+      }
+    };
+  }, [shouldAnimate, quality.settings.maxDuration, onPerformanceWarning]);
+
+  // 生成優化的動畫樣式
+  const animationStyle = useMemo(() => {
+    if (!shouldAnimate) {
+      return style;
+    }
+
+    const variants = TESLA_OPTIMIZED_VARIANTS[variant as keyof typeof TESLA_OPTIMIZED_VARIANTS];
+    if (!variants) return style;
+
+    const qualityVariant = variants[quality.level];
+    if (!qualityVariant) return style;
+
+    const baseStyle: React.CSSProperties = {
+      ...style,
+      willChange: quality.settings.enableGPULayers ? 'transform, opacity' : 'auto',
+    };
+
+    // 應用初始狀態
+    if (!isVisible && 'initial' in qualityVariant && qualityVariant.initial) {
+      return {
+        ...baseStyle,
+        ...qualityVariant.initial,
+        transition: `all ${qualityVariant.transition?.duration || 0.3}s ease-out`
+      };
+    }
+
+    // 應用動畫狀態
+    if (isVisible && 'animate' in qualityVariant && qualityVariant.animate) {
+      return {
+        ...baseStyle,
+        ...qualityVariant.animate,
+        transition: `all ${qualityVariant.transition?.duration || 0.3}s ease-out`
+      };
+    }
+
+    return baseStyle;
+  }, [shouldAnimate, variant, quality.level, isVisible, style]);
+
+  // CSS 類別
+  const cssClasses = [
+    className,
+    'tesla-optimized-animation',
+    `tesla-quality-${quality.level}`,
+    `tesla-variant-${variant}`,
+    `tesla-priority-${priority}`,
+    shouldAnimate ? 'tesla-animated' : 'tesla-static',
+    isVisible ? 'tesla-visible' : 'tesla-hidden'
+  ].filter(Boolean).join(' ');
+
+  // 如果不應該動畫，返回 fallback 或靜態內容
+  if (!shouldAnimate && fallback) {
+    return <>{fallback}</>;
+  }
+
+  return (
+    <div
+      ref={elementRef}
+      className={cssClasses}
+      style={animationStyle}
+      data-tesla-variant={variant}
+      data-tesla-quality={quality.level}
+      data-tesla-priority={priority}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Tesla 動畫效能調試器
+ */
+export function TeslaAnimationDebugger() {
+  const { quality, metrics, config } = useTeslaOptimizer();
+
+  if (process.env.NODE_ENV !== 'development') {
+    return null;
+  }
+
+  return (
+    <div className="fixed bottom-20 right-4 z-50 p-4 bg-black/90 text-white rounded-lg shadow-lg text-xs font-mono max-w-xs">
+      <div className="space-y-2">
+        <div className="font-bold text-tesla-electric-blue">Tesla Animation Optimizer</div>
+        
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <div>Quality:</div>
+          <div className={`font-semibold ${quality.level === 'ultra' ? 'text-green-400' : 
+                         quality.level === 'high' ? 'text-blue-400' :
+                         quality.level === 'medium' ? 'text-yellow-400' :
+                         quality.level === 'low' ? 'text-orange-400' : 'text-red-400'}`}>
+            {quality.level.toUpperCase()}
+          </div>
+          
+          <div>FPS:</div>
+          <div className={metrics?.averageFPS ? 
+                         metrics.averageFPS > 50 ? 'text-green-400' :
+                         metrics.averageFPS > 30 ? 'text-yellow-400' : 'text-red-400' : 'text-gray-400'}>
+            {metrics?.averageFPS?.toFixed(1) || 'N/A'}
+          </div>
+          
+          <div>GPU:</div>
+          <div>{config.enableGPUAcceleration ? '✓' : '✗'}</div>
+          
+          <div>Effects:</div>
+          <div>{quality.settings.enableFilters ? '✓' : '✗'}</div>
+        </div>
+
+        {metrics && (
+          <div className="mt-2 pt-2 border-t border-gray-600">
+            <div className="text-xs space-y-1">
+              <div>Frame Drops: {metrics.frameDrops}</div>
+              <div>GPU Memory: {metrics.gpuMemoryUsage.toFixed(1)}MB</div>
+              <div>Animation Load: {metrics.animationLoad.toFixed(1)}</div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Tesla 動畫優化工具
+ */
+export const TeslaAnimationUtils = {
+  /**
+   * 檢查瀏覽器是否支援硬體加速
+   */
+  checkHardwareAcceleration: () => {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    return !!gl;
+  },
+
+  /**
+   * 預熱動畫系統
+   */
+  warmupAnimations: () => {
+    // 建立並立即銷毀一個測試動畫來預熱 GPU
+    const testElement = document.createElement('div');
+    testElement.style.cssText = `
+      position: fixed;
+      top: -100px;
+      left: -100px;
+      width: 1px;
+      height: 1px;
+      transform: translateZ(0);
+      opacity: 0;
+      pointer-events: none;
+    `;
+    document.body.appendChild(testElement);
+    
+    requestAnimationFrame(() => {
+      testElement.style.transform = 'translateZ(0) translateX(1px)';
+      requestAnimationFrame(() => {
+        document.body.removeChild(testElement);
+      });
+    });
+  },
+
+  /**
+   * 獲取建議的品質設定
+   */
+  getRecommendedQuality: (deviceCapabilities: any) => {
+    if (!deviceCapabilities) return 'medium';
+    
+    const { hardwareConcurrency = 4, deviceMemory = 4, gpu } = deviceCapabilities;
+    
+    if (gpu?.tier === 'high' && hardwareConcurrency >= 8 && deviceMemory >= 8) {
+      return 'ultra';
+    } else if (gpu?.tier === 'medium' || (hardwareConcurrency >= 4 && deviceMemory >= 4)) {
+      return 'high';
+    } else if (hardwareConcurrency >= 2 && deviceMemory >= 2) {
+      return 'medium';
+    } else {
+      return 'low';
+    }
+  }
+};

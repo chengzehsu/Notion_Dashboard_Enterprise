@@ -43,7 +43,7 @@ export function BusinessForecastChart({
     const currentYear = new Date().getFullYear()
     
     // 模擬歷史數據（過去4個季度）
-    const historicalData = []
+    const historicalData: any[] = []
     for (let i = 3; i >= 0; i--) {
       let quarter = currentQuarter - i
       let year = currentYear
@@ -68,7 +68,7 @@ export function BusinessForecastChart({
     }
     
     // 預測數據（未來2個季度）
-    const forecastData = []
+    const forecastData: any[] = []
     for (let i = 1; i <= 2; i++) {
       let quarter = currentQuarter + i
       let year = currentYear

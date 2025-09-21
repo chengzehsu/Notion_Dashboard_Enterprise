@@ -16,9 +16,8 @@ import {
   ResponsiveContainer,
   ComposedChart,
   Line,
-  LineChart,
-  Area,
-  AreaChart,
+  ScatterChart,
+  Scatter,
   Cell
 } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -183,38 +182,49 @@ export function ActivityEfficiencyChart({ data, loading = false, className }: Ac
           <CardDescription>按每小時營收排序的業務人員績效</CardDescription>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={400}>
-            <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(59, 130, 246, 0.1)" />
-              <XAxis 
-                dataKey="salesPerson" 
-                stroke="#64748b"
-                fontSize={12}
-                angle={-45}
-                textAnchor="end"
-                height={80}
-              />
-              <YAxis 
-                stroke="#64748b" 
-                fontSize={12}
-                tickFormatter={(value) => `${value / 1000}K`}
-              />
-              <Tooltip content={<CustomTooltip />} />
-              <Bar 
-                dataKey="revenuePerHour" 
-                radius={[4, 4, 0, 0]}
-                className="drop-shadow-lg"
+          {/* 業務效率排行柱狀圖 */}
+          <div className="h-[400px] mb-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={chartData}
+                margin={{ top: 20, right: 30, left: 20, bottom: 60 }}
               >
-                {chartData.map((entry, index) => (
-                  <Cell 
-                    key={`cell-${index}`} 
-                    fill={entry.fill}
-                    className="hover:brightness-110 transition-all duration-200"
-                  />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(156, 163, 175, 0.2)" />
+                <XAxis 
+                  dataKey="salesPerson" 
+                  stroke="rgba(156, 163, 175, 0.7)"
+                  angle={-45}
+                  textAnchor="end"
+                  height={60}
+                />
+                <YAxis 
+                  stroke="rgba(156, 163, 175, 0.7)"
+                  label={{ value: '每小時營收', angle: -90, position: 'insideLeft' }}
+                />
+                <Tooltip content={<CustomTooltip />} />
+                <Bar dataKey="revenuePerHour" radius={[2, 2, 0, 0]}>
+                  {chartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.fill} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          
+          {/* 簡化資料表格 */}
+          <div className="space-y-4 h-[200px] overflow-y-auto">
+            {chartData.map((item, index) => (
+              <div key={index} className="flex justify-between items-center p-3 border rounded-lg">
+                <div>
+                  <span className="font-medium">{item.salesPerson}</span>
+                  <div className="text-sm text-muted-foreground">
+                    每小時: {formatCurrency(item.revenuePerHour)} | 總計: {formatCurrency(item.totalRevenue)}
+                  </div>
+                </div>
+                <Badge style={{backgroundColor: item.fill}}>{item.efficiency}</Badge>
+              </div>
+            ))}
+          </div>
         </CardContent>
       </Card>
 
@@ -225,40 +235,50 @@ export function ActivityEfficiencyChart({ data, loading = false, className }: Ac
           <CardDescription>業務活動量與轉化效果的關係</CardDescription>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={350}>
-            <ComposedChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(59, 130, 246, 0.1)" />
-              <XAxis 
-                dataKey="salesPerson" 
-                stroke="#64748b"
-                fontSize={12}
-                angle={-45}
-                textAnchor="end"
-                height={80}
-              />
-              <YAxis yAxisId="left" stroke="#64748b" fontSize={12} />
-              <YAxis yAxisId="right" orientation="right" stroke="#64748b" fontSize={12} />
-              <Tooltip content={<CustomTooltip />} />
-              
-              <Bar 
-                yAxisId="left"
-                dataKey="activityCount" 
-                fill="rgba(59, 130, 246, 0.6)"
-                radius={[2, 2, 0, 0]}
-                name="活動次數"
-              />
-              
-              <Line 
-                yAxisId="right"
-                type="monotone" 
-                dataKey="conversionRate" 
-                stroke="#22c55e"
-                strokeWidth={3}
-                dot={{ fill: '#22c55e', strokeWidth: 2, r: 4 }}
-                name="轉化率"
-              />
-            </ComposedChart>
-          </ResponsiveContainer>
+          {/* 轉化率 vs 活動量散點圖 */}
+          <div className="h-[350px] mb-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <ScatterChart
+                data={chartData}
+                margin={{ top: 20, right: 20, bottom: 20, left: 20 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(156, 163, 175, 0.2)" />
+                <XAxis 
+                  type="number"
+                  dataKey="activityCount" 
+                  name="活動次數"
+                  stroke="rgba(156, 163, 175, 0.7)"
+                />
+                <YAxis 
+                  type="number"
+                  dataKey="conversionRate" 
+                  name="轉化率"
+                  stroke="rgba(156, 163, 175, 0.7)"
+                />
+                <Tooltip content={<CustomTooltip />} />
+                <Scatter dataKey="conversionRate" fill="#22d3ee">
+                  {chartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.fill} />
+                  ))}
+                </Scatter>
+              </ScatterChart>
+            </ResponsiveContainer>
+          </div>
+          
+          {/* 簡化分析 */}
+          <div className="space-y-4 h-[200px] overflow-y-auto">
+            {chartData.map((item, index) => (
+              <div key={index} className="flex justify-between items-center p-3 border rounded-lg">
+                <div>
+                  <span className="font-medium">{item.salesPerson}</span>
+                  <div className="text-sm text-muted-foreground">
+                    活動數: {item.activityCount} | 轉化率: {(item.conversionRate * 100).toFixed(1)}%
+                  </div>
+                </div>
+                <Progress value={item.conversionRate * 100} className="w-20" />
+              </div>
+            ))}
+          </div>
         </CardContent>
       </Card>
 

@@ -8,11 +8,24 @@ on:
 env:
   NODE_VERSION: '18'
 
+# 工作流程狀態輸出，供 PR Agent 使用
+outputs:
+  pr-check-status: 
+    description: "PR 基礎檢查狀態"
+    value: ${{ jobs.pr-check.outputs.status }}
+
 jobs:
   # ===== PR 品質檢查 =====
   pr-check:
     name: 🧪 PR Quality Check
     runs-on: ubuntu-latest
+    
+    # 輸出檢查狀態供其他工作流程使用
+    outputs:
+      status: ${{ steps.final-status.outputs.status }}
+      files-changed: ${{ steps.pr-analysis.outputs.files-changed }}
+      lines-added: ${{ steps.pr-analysis.outputs.lines-added }}
+      pr-size: ${{ steps.pr-analysis.outputs.pr-size }}
     
     steps:
     - name: 📥 Checkout repository
@@ -49,17 +62,33 @@ jobs:
         NEXT_PUBLIC_NOTION_PAYMENTS_DB_ID: "dummy_id"
         NEXT_PUBLIC_NOTION_TASKS_DB_ID: "dummy_id"
     
-    - name: 📝 PR size check
+    - name: 📝 PR size check and analysis
+      id: pr-analysis
       run: |
         # 檢查 PR 的變更規模
         files_changed=$(git diff --name-only origin/main...HEAD | wc -l)
-        lines_added=$(git diff --stat origin/main...HEAD | tail -n1 | awk '{print $4}' | cut -d+ -f1)
-        lines_deleted=$(git diff --stat origin/main...HEAD | tail -n1 | awk '{print $6}' | cut -d- -f1)
+        lines_added=$(git diff --stat origin/main...HEAD | tail -n1 | awk '{print $4}' | cut -d+ -f1 || echo "0")
+        lines_deleted=$(git diff --stat origin/main...HEAD | tail -n1 | awk '{print $6}' | cut -d- -f1 || echo "0")
+        
+        # 判斷 PR 大小
+        if [ "$files_changed" -gt 50 ] || [ "$lines_added" -gt 1000 ]; then
+          pr_size="large"
+        elif [ "$files_changed" -gt 20 ] || [ "$lines_added" -gt 500 ]; then
+          pr_size="medium"
+        else
+          pr_size="small"
+        fi
         
         echo "📊 PR 變更統計:"
         echo "   📁 變更檔案: $files_changed 個"
         echo "   ➕ 新增行數: $lines_added 行"
         echo "   ➖ 刪除行數: $lines_deleted 行"
+        echo "   📏 PR 大小: $pr_size"
+        
+        # 輸出供其他工作流程使用
+        echo "files-changed=$files_changed" >> $GITHUB_OUTPUT
+        echo "lines-added=$lines_added" >> $GITHUB_OUTPUT
+        echo "pr-size=$pr_size" >> $GITHUB_OUTPUT
         
         # 警告大型 PR
         if [ "$files_changed" -gt 50 ]; then
@@ -128,3 +157,36 @@ jobs:
               body: comment
             });
           }
+
+    # 設置最終狀態供 PR Agent 使用
+    - name: 📊 Set final status
+      id: final-status
+      if: always()
+      run: |
+        if [[ "${{ job.status }}" == "success" ]]; then
+          echo "status=success" >> $GITHUB_OUTPUT
+          echo "✅ PR 基礎檢查全部通過，準備進行 AI 審查"
+        else
+          echo "status=failure" >> $GITHUB_OUTPUT
+          echo "❌ PR 基礎檢查未通過，請修正後再進行 AI 審查"
+        fi
+        
+        echo "🔄 準備觸發 Tesla Dashboard PR Agent 工作流程..."
+
+    # 通知 PR Agent 可以開始審查
+    - name: 🤖 Trigger PR Agent Review
+      if: success()
+      uses: actions/github-script@v6
+      with:
+        script: |
+          const { owner, repo, number } = context.issue;
+          
+          // 添加標籤表示基礎檢查通過，PR Agent 可以開始工作
+          await github.rest.issues.addLabels({
+            owner,
+            repo,
+            issue_number: number,
+            labels: ['✅ basic-checks-passed', '🤖 ready-for-ai-review']
+          });
+          
+          console.log('✅ PR 基礎檢查通過，已標記為可進行 AI 審查')

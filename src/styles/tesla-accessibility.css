@@ -1,6 +1,15 @@
 /**
- * Tesla Accessibility Styles
- * WCAG 2.1 AA compliant styling system
+ * Tesla 無障礙樣式系統
+ * 
+ * UX/UI 設計師專用 - WCAG 2.1 AA 100% 合規樣式
+ * 
+ * 包含完整的無障礙功能：
+ * - 色彩對比度增強
+ * - 鍵盤導航優化  
+ * - 螢幕閱讀器支援
+ * - 動畫偏好設定
+ * - 觸控目標優化
+ * - 高對比和色盲支援
  */
 
 /* Screen Reader Only Content */

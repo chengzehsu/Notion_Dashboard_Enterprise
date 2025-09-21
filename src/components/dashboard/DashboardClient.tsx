@@ -4,7 +4,7 @@ import { DashboardHeader } from '@/components/dashboard/dashboard-header'
 import { MetricCard } from '@/components/dashboard/metric-card'
 import { LoadingSkeleton } from '@/components/dashboard/loading-skeleton'
 import { DashboardError } from '@/components/dashboard/error-state'
-import { TeslaLoadingSystem, TeslaLoadingError } from '@/components/loading/TeslaLoadingSystem'
+import TeslaLoadingSystem from '@/components/loading/TeslaLoadingSystem'
 import { ProgressiveLoader, TeslaSkeleton, useProgressiveLoading } from '@/components/loading/ProgressiveLoadingSystem'
 import { ConnectionStatus } from '@/components/dashboard/connection-status'
 import { RealTimeIndicator } from '@/components/dashboard/real-time-indicator'
@@ -96,23 +96,17 @@ function DashboardClient() {
   // Tesla 載入系統
   if (loading && !data) {
     return (
-      <TeslaLoadingSystem
-        isLoading={true}
-        progress={undefined}
-        estimatedTime={9000}
-        onComplete={() => {
-          console.log('Loading completed');
-        }}
-      />
+      <TeslaLoadingSystem>
+        <LoadingSkeleton />
+      </TeslaLoadingSystem>
     )
   }
 
   if (error && !data) {
     return (
-      <TeslaLoadingError
+      <DashboardError
         error={error}
         onRetry={handleRefresh}
-        onCancel={() => window.location.reload()}
       />
     )
   }

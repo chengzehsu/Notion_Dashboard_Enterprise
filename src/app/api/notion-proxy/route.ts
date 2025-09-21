@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { notionService } from '@/lib/notion-client'
+import { businessNotionServiceFixed } from '@/lib/business-notion-service-fixed'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -34,7 +35,8 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const results = await notionService.queryDatabase(database_id, query)
+    // 使用企業級業務服務
+    const results = await businessNotionServiceFixed.queryDatabase(database_id, query)
 
     return NextResponse.json(
       {
@@ -87,7 +89,8 @@ export async function GET(request: NextRequest) {
       page_size: page_size ? parseInt(page_size) : undefined,
     }
 
-    const results = await notionService.queryDatabase(database_id, query)
+    // 使用企業級業務服務
+    const results = await businessNotionServiceFixed.queryDatabase(database_id, query)
 
     return NextResponse.json(
       {

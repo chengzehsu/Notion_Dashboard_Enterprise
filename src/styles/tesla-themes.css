@@ -1,0 +1,491 @@
+/**
+ * Tesla 主題系統 CSS
+ * 
+ * 暗色/亮色主題的完整色彩定義和過渡動畫
+ */
+
+/* ===== Tesla 亮色主題 ===== */
+:root,
+.light {
+  /* 品牌色彩 - 保持一致 */
+  --tesla-electric-blue-50: 193 100% 97%;
+  --tesla-electric-blue-100: 193 100% 92%;
+  --tesla-electric-blue-200: 193 100% 84%;
+  --tesla-electric-blue-300: 193 100% 76%;
+  --tesla-electric-blue-400: 193 100% 65%;
+  --tesla-electric-blue-500: 193 100% 55%;
+  --tesla-electric-blue-600: 193 100% 45%;
+  --tesla-electric-blue-700: 193 100% 35%;
+  --tesla-electric-blue-800: 193 100% 25%;
+  --tesla-electric-blue-900: 193 100% 15%;
+  --tesla-electric-blue-950: 193 100% 8%;
+
+  --tesla-neon-green-50: 145 85% 95%;
+  --tesla-neon-green-100: 145 85% 85%;
+  --tesla-neon-green-200: 145 85% 75%;
+  --tesla-neon-green-300: 145 85% 65%;
+  --tesla-neon-green-400: 145 85% 55%;
+  --tesla-neon-green-500: 145 85% 45%;
+  --tesla-neon-green-600: 145 85% 35%;
+  --tesla-neon-green-700: 145 85% 25%;
+  --tesla-neon-green-800: 145 85% 15%;
+  --tesla-neon-green-900: 145 85% 8%;
+  --tesla-neon-green-950: 145 85% 4%;
+
+  --tesla-energy-orange-50: 35 95% 95%;
+  --tesla-energy-orange-100: 35 95% 88%;
+  --tesla-energy-orange-200: 35 95% 78%;
+  --tesla-energy-orange-300: 35 95% 68%;
+  --tesla-energy-orange-400: 35 95% 58%;
+  --tesla-energy-orange-500: 35 95% 48%;
+  --tesla-energy-orange-600: 35 95% 38%;
+  --tesla-energy-orange-700: 35 95% 28%;
+  --tesla-energy-orange-800: 35 95% 18%;
+  --tesla-energy-orange-900: 35 95% 10%;
+  --tesla-energy-orange-950: 35 95% 5%;
+
+  --tesla-alert-red-50: 0 85% 97%;
+  --tesla-alert-red-100: 0 85% 92%;
+  --tesla-alert-red-200: 0 85% 84%;
+  --tesla-alert-red-300: 0 85% 76%;
+  --tesla-alert-red-400: 0 85% 68%;
+  --tesla-alert-red-500: 0 85% 60%;
+  --tesla-alert-red-600: 0 85% 50%;
+  --tesla-alert-red-700: 0 85% 40%;
+  --tesla-alert-red-800: 0 85% 30%;
+  --tesla-alert-red-900: 0 85% 20%;
+  --tesla-alert-red-950: 0 85% 10%;
+
+  /* 亮色主題中性色 */
+  --tesla-white: 0 0% 100%;
+  --tesla-snow: 0 0% 98%;
+  --tesla-frost: 0 0% 96%;
+  --tesla-pearl: 0 0% 94%;
+  --tesla-platinum: 0 0% 88%;
+  --tesla-silver: 0 0% 75%;
+  --tesla-steel: 0 0% 60%;
+  --tesla-slate: 0 0% 45%;
+  --tesla-charcoal: 0 0% 25%;
+  --tesla-space-grey: 0 0% 15%;
+  --tesla-dark-matter: 0 0% 8%;
+  --tesla-deep-space: 0 0% 4%;
+
+  /* 語義化色彩 - 亮色主題 */
+  --background: var(--tesla-white);
+  --foreground: var(--tesla-charcoal);
+  
+  --card: var(--tesla-snow);
+  --card-foreground: var(--tesla-charcoal);
+  
+  --popover: var(--tesla-white);
+  --popover-foreground: var(--tesla-charcoal);
+  
+  --primary: var(--tesla-electric-blue-500);
+  --primary-foreground: var(--tesla-white);
+  
+  --secondary: var(--tesla-frost);
+  --secondary-foreground: var(--tesla-charcoal);
+  
+  --muted: var(--tesla-pearl);
+  --muted-foreground: var(--tesla-slate);
+  
+  --accent: var(--tesla-electric-blue-100);
+  --accent-foreground: var(--tesla-electric-blue-800);
+  
+  --destructive: var(--tesla-alert-red-500);
+  --destructive-foreground: var(--tesla-white);
+  
+  --success: var(--tesla-neon-green-500);
+  --success-foreground: var(--tesla-white);
+  
+  --warning: var(--tesla-energy-orange-500);
+  --warning-foreground: var(--tesla-white);
+  
+  --border: var(--tesla-platinum);
+  --input: var(--tesla-platinum);
+  --ring: var(--tesla-electric-blue-500);
+  
+  /* Tesla 特定語義色彩 */
+  --tesla-bg-primary: var(--tesla-white);
+  --tesla-bg-secondary: var(--tesla-snow);
+  --tesla-bg-tertiary: var(--tesla-frost);
+  
+  --tesla-fg-primary: var(--tesla-charcoal);
+  --tesla-fg-secondary: var(--tesla-slate);
+  --tesla-fg-tertiary: var(--tesla-steel);
+  
+  --tesla-border-primary: var(--tesla-platinum);
+  --tesla-border-secondary: var(--tesla-silver);
+  --tesla-border-focus: var(--tesla-electric-blue-500);
+  
+  --tesla-shadow-color: 0 0% 0%;
+  --tesla-glow-opacity: 0.3;
+}
+
+/* ===== Tesla 暗色主題 ===== */
+.dark {
+  /* 暗色主題中性色 */
+  --tesla-white: 0 0% 100%;
+  --tesla-snow: 210 15% 97%;
+  --tesla-frost: 210 15% 92%;
+  --tesla-pearl: 210 15% 85%;
+  --tesla-platinum: 210 15% 75%;
+  --tesla-silver: 210 15% 60%;
+  --tesla-steel: 210 15% 45%;
+  --tesla-slate: 210 15% 30%;
+  --tesla-charcoal: 210 15% 20%;
+  --tesla-space-grey: 210 15% 12%;
+  --tesla-dark-matter: 210 15% 8%;
+  --tesla-deep-space: 210 15% 4%;
+
+  /* 語義化色彩 - 暗色主題 */
+  --background: var(--tesla-deep-space);
+  --foreground: var(--tesla-pearl);
+  
+  --card: var(--tesla-dark-matter);
+  --card-foreground: var(--tesla-pearl);
+  
+  --popover: var(--tesla-space-grey);
+  --popover-foreground: var(--tesla-pearl);
+  
+  --primary: var(--tesla-electric-blue-500);
+  --primary-foreground: var(--tesla-white);
+  
+  --secondary: var(--tesla-space-grey);
+  --secondary-foreground: var(--tesla-pearl);
+  
+  --muted: var(--tesla-charcoal);
+  --muted-foreground: var(--tesla-steel);
+  
+  --accent: var(--tesla-electric-blue-900);
+  --accent-foreground: var(--tesla-electric-blue-300);
+  
+  --destructive: var(--tesla-alert-red-500);
+  --destructive-foreground: var(--tesla-white);
+  
+  --success: var(--tesla-neon-green-500);
+  --success-foreground: var(--tesla-white);
+  
+  --warning: var(--tesla-energy-orange-500);
+  --warning-foreground: var(--tesla-white);
+  
+  --border: var(--tesla-charcoal);
+  --input: var(--tesla-charcoal);
+  --ring: var(--tesla-electric-blue-500);
+  
+  /* Tesla 特定語義色彩 - 暗色主題 */
+  --tesla-bg-primary: var(--tesla-deep-space);
+  --tesla-bg-secondary: var(--tesla-dark-matter);
+  --tesla-bg-tertiary: var(--tesla-space-grey);
+  
+  --tesla-fg-primary: var(--tesla-pearl);
+  --tesla-fg-secondary: var(--tesla-silver);
+  --tesla-fg-tertiary: var(--tesla-steel);
+  
+  --tesla-border-primary: var(--tesla-charcoal);
+  --tesla-border-secondary: var(--tesla-slate);
+  --tesla-border-focus: var(--tesla-electric-blue-500);
+  
+  --tesla-shadow-color: 0 0% 0%;
+  --tesla-glow-opacity: 0.5;
+}
+
+/* ===== Tesla 主題過渡動畫 ===== */
+.tesla-theme-transition * {
+  transition: 
+    background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* ===== Tesla 主題特定樣式 ===== */
+
+/* 亮色主題特定調整 */
+.light {
+  color-scheme: light;
+}
+
+.light .tesla-card {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 
+    0 1px 3px 0 hsl(var(--tesla-shadow-color) / 0.1),
+    0 1px 2px -1px hsl(var(--tesla-shadow-color) / 0.1);
+}
+
+.light .tesla-glow {
+  box-shadow: 
+    0 0 20px hsl(var(--tesla-electric-blue-500) / 0.2),
+    0 4px 6px -1px hsl(var(--tesla-shadow-color) / 0.1);
+}
+
+.light .tesla-button {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border: 1px solid hsl(var(--primary));
+}
+
+.light .tesla-button:hover {
+  background: hsl(var(--tesla-electric-blue-600));
+  box-shadow: 
+    0 0 15px hsl(var(--tesla-electric-blue-500) / 0.3),
+    0 4px 6px -1px hsl(var(--tesla-shadow-color) / 0.1);
+}
+
+/* 暗色主題特定調整 */
+.dark {
+  color-scheme: dark;
+}
+
+.dark .tesla-card {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 
+    0 1px 3px 0 hsl(var(--tesla-shadow-color) / 0.3),
+    0 1px 2px -1px hsl(var(--tesla-shadow-color) / 0.3);
+}
+
+.dark .tesla-glow {
+  box-shadow: 
+    0 0 30px hsl(var(--tesla-electric-blue-500) / 0.4),
+    0 4px 6px -1px hsl(var(--tesla-shadow-color) / 0.3);
+}
+
+.dark .tesla-button {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border: 1px solid hsl(var(--primary));
+}
+
+.dark .tesla-button:hover {
+  background: hsl(var(--tesla-electric-blue-400));
+  box-shadow: 
+    0 0 25px hsl(var(--tesla-electric-blue-500) / 0.5),
+    0 4px 6px -1px hsl(var(--tesla-shadow-color) / 0.3);
+}
+
+/* ===== Tesla 圖表主題 ===== */
+
+/* 亮色主題圖表 */
+.light .recharts-surface {
+  background: hsl(var(--card));
+}
+
+.light .recharts-cartesian-grid line {
+  stroke: hsl(var(--border));
+  stroke-opacity: 0.5;
+}
+
+.light .recharts-text {
+  fill: hsl(var(--foreground));
+}
+
+.light .recharts-legend-item-text {
+  color: hsl(var(--foreground)) !important;
+}
+
+/* 暗色主題圖表 */
+.dark .recharts-surface {
+  background: hsl(var(--card));
+}
+
+.dark .recharts-cartesian-grid line {
+  stroke: hsl(var(--border));
+  stroke-opacity: 0.3;
+}
+
+.dark .recharts-text {
+  fill: hsl(var(--foreground));
+}
+
+.dark .recharts-legend-item-text {
+  color: hsl(var(--foreground)) !important;
+}
+
+/* ===== Tesla 滾動條主題 ===== */
+
+/* 亮色主題滾動條 */
+.light ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.light ::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+  border-radius: 4px;
+}
+
+.light ::-webkit-scrollbar-thumb {
+  background: hsl(var(--tesla-steel));
+  border-radius: 4px;
+}
+
+.light ::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--tesla-slate));
+}
+
+/* 暗色主題滾動條 */
+.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: hsl(var(--tesla-steel));
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--tesla-silver));
+}
+
+/* ===== Tesla 選擇文字主題 ===== */
+.light ::selection {
+  background: hsl(var(--tesla-electric-blue-200));
+  color: hsl(var(--tesla-electric-blue-900));
+}
+
+.dark ::selection {
+  background: hsl(var(--tesla-electric-blue-800));
+  color: hsl(var(--tesla-electric-blue-200));
+}
+
+/* ===== Tesla 焦點環主題 ===== */
+.light *:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.dark *:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* ===== Tesla 表單元素主題 ===== */
+
+/* 輸入框 */
+.light .tesla-input {
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+
+.light .tesla-input:focus {
+  border-color: hsl(var(--ring));
+  box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2);
+}
+
+.dark .tesla-input {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+
+.dark .tesla-input:focus {
+  border-color: hsl(var(--ring));
+  box-shadow: 0 0 0 2px hsl(var(--ring) / 0.3);
+}
+
+/* ===== Tesla 載入動畫主題適配 ===== */
+.light .tesla-loading-pulse {
+  background: hsl(var(--tesla-electric-blue-500));
+}
+
+.dark .tesla-loading-pulse {
+  background: hsl(var(--tesla-electric-blue-400));
+}
+
+/* ===== 高對比度模式支援 ===== */
+@media (prefers-contrast: high) {
+  :root,
+  .light,
+  .dark {
+    --tesla-glow-opacity: 0;
+  }
+  
+  .tesla-glow {
+    box-shadow: none !important;
+  }
+  
+  .tesla-button {
+    border-width: 2px !important;
+  }
+}
+
+/* ===== 減少動畫偏好支援 ===== */
+@media (prefers-reduced-motion: reduce) {
+  .tesla-theme-transition * {
+    transition: none !important;
+  }
+}
+
+/* ===== 系統主題偏好媒體查詢 ===== */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
+}
+
+/* ===== Tesla 主題指示器 ===== */
+.tesla-theme-indicator {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 9999;
+  padding: 0.5rem;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+  box-shadow: 
+    0 4px 6px -1px hsl(var(--tesla-shadow-color) / 0.1),
+    0 2px 4px -2px hsl(var(--tesla-shadow-color) / 0.1);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tesla-theme-indicator:hover {
+  box-shadow: 
+    0 10px 15px -3px hsl(var(--tesla-shadow-color) / 0.1),
+    0 4px 6px -4px hsl(var(--tesla-shadow-color) / 0.1);
+}
+
+/* 僅在開發環境顯示 */
+@media (min-width: 0px) {
+  .tesla-theme-indicator {
+    display: none;
+  }
+}
+
+/* ===== 無障礙改善 ===== */
+
+/* 強制色彩模式 */
+@media (forced-colors: active) {
+  .tesla-card,
+  .tesla-button,
+  .tesla-input {
+    forced-color-adjust: none;
+  }
+}
+
+/* 透明度偏好 */
+@media (prefers-reduced-transparency: reduce) {
+  .tesla-card,
+  .tesla-button {
+    backdrop-filter: none !important;
+  }
+}

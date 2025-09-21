@@ -1,0 +1,434 @@
+/**
+ * Tesla 設計系統 - 間距 CSS 變數
+ * 
+ * 基於 8pt Grid 系統的完整間距和布局系統
+ * 提供一致的空間層次和視覺節奏
+ */
+
+:root {
+  /* ===== Tesla 基礎間距系統 (8pt Grid) ===== */
+  --tesla-spacing-0: 0;
+  --tesla-spacing-px: 1px;
+  --tesla-spacing-0_5: 0.125rem;   /* 2px */
+  --tesla-spacing-1: 0.25rem;      /* 4px */
+  --tesla-spacing-1_5: 0.375rem;   /* 6px */
+  --tesla-spacing-2: 0.5rem;       /* 8px */
+  --tesla-spacing-2_5: 0.625rem;   /* 10px */
+  --tesla-spacing-3: 0.75rem;      /* 12px */
+  --tesla-spacing-3_5: 0.875rem;   /* 14px */
+  --tesla-spacing-4: 1rem;         /* 16px */
+  --tesla-spacing-5: 1.25rem;      /* 20px */
+  --tesla-spacing-6: 1.5rem;       /* 24px */
+  --tesla-spacing-7: 1.75rem;      /* 28px */
+  --tesla-spacing-8: 2rem;         /* 32px */
+  --tesla-spacing-9: 2.25rem;      /* 36px */
+  --tesla-spacing-10: 2.5rem;      /* 40px */
+  --tesla-spacing-11: 2.75rem;     /* 44px */
+  --tesla-spacing-12: 3rem;        /* 48px */
+  --tesla-spacing-14: 3.5rem;      /* 56px */
+  --tesla-spacing-16: 4rem;        /* 64px */
+  --tesla-spacing-20: 5rem;        /* 80px */
+  --tesla-spacing-24: 6rem;        /* 96px */
+  --tesla-spacing-28: 7rem;        /* 112px */
+  --tesla-spacing-32: 8rem;        /* 128px */
+  --tesla-spacing-36: 9rem;        /* 144px */
+  --tesla-spacing-40: 10rem;       /* 160px */
+  --tesla-spacing-44: 11rem;       /* 176px */
+  --tesla-spacing-48: 12rem;       /* 192px */
+  --tesla-spacing-52: 13rem;       /* 208px */
+  --tesla-spacing-56: 14rem;       /* 224px */
+  --tesla-spacing-60: 15rem;       /* 240px */
+  --tesla-spacing-64: 16rem;       /* 256px */
+  --tesla-spacing-72: 18rem;       /* 288px */
+  --tesla-spacing-80: 20rem;       /* 320px */
+  --tesla-spacing-96: 24rem;       /* 384px */
+
+  /* ===== Tesla 語義化間距 ===== */
+  
+  /* 組件內部間距 */
+  --tesla-component-xs: var(--tesla-spacing-1);   /* 4px */
+  --tesla-component-sm: var(--tesla-spacing-2);   /* 8px */
+  --tesla-component-md: var(--tesla-spacing-4);   /* 16px */
+  --tesla-component-lg: var(--tesla-spacing-6);   /* 24px */
+  --tesla-component-xl: var(--tesla-spacing-8);   /* 32px */
+
+  /* 容器間距 */
+  --tesla-container-xs: var(--tesla-spacing-4);   /* 16px */
+  --tesla-container-sm: var(--tesla-spacing-6);   /* 24px */
+  --tesla-container-md: var(--tesla-spacing-8);   /* 32px */
+  --tesla-container-lg: var(--tesla-spacing-12);  /* 48px */
+  --tesla-container-xl: var(--tesla-spacing-16);  /* 64px */
+
+  /* 區域間距 */
+  --tesla-section-xs: var(--tesla-spacing-8);     /* 32px */
+  --tesla-section-sm: var(--tesla-spacing-12);    /* 48px */
+  --tesla-section-md: var(--tesla-spacing-16);    /* 64px */
+  --tesla-section-lg: var(--tesla-spacing-24);    /* 96px */
+  --tesla-section-xl: var(--tesla-spacing-32);    /* 128px */
+
+  /* 頁面間距 */
+  --tesla-page-xs: var(--tesla-spacing-16);       /* 64px */
+  --tesla-page-sm: var(--tesla-spacing-20);       /* 80px */
+  --tesla-page-md: var(--tesla-spacing-24);       /* 96px */
+  --tesla-page-lg: var(--tesla-spacing-32);       /* 128px */
+  --tesla-page-xl: var(--tesla-spacing-40);       /* 160px */
+
+  /* ===== Tesla 圓角系統 ===== */
+  --tesla-radius-none: 0;
+  --tesla-radius-sm: 0.125rem;     /* 2px */
+  --tesla-radius-default: 0.25rem; /* 4px */
+  --tesla-radius-md: 0.375rem;     /* 6px */
+  --tesla-radius-lg: 0.5rem;       /* 8px */
+  --tesla-radius-xl: 0.75rem;      /* 12px */
+  --tesla-radius-2xl: 1rem;        /* 16px */
+  --tesla-radius-3xl: 1.5rem;      /* 24px */
+  --tesla-radius-full: 9999px;
+
+  /* ===== Tesla 陰影系統 ===== */
+  --tesla-shadow-none: none;
+  --tesla-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --tesla-shadow-default: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --tesla-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --tesla-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --tesla-shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --tesla-shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  --tesla-shadow-inner: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
+
+  /* ===== Tesla 發光陰影系統 ===== */
+  --tesla-glow-electric: 0 0 20px hsl(193 100% 55% / 0.3), 0 0 40px hsl(193 100% 55% / 0.1);
+  --tesla-glow-success: 0 0 20px hsl(145 85% 45% / 0.3), 0 0 40px hsl(145 85% 45% / 0.1);
+  --tesla-glow-warning: 0 0 20px hsl(35 95% 58% / 0.3), 0 0 40px hsl(35 95% 58% / 0.1);
+  --tesla-glow-error: 0 0 20px hsl(0 85% 60% / 0.3), 0 0 40px hsl(0 85% 60% / 0.1);
+  --tesla-glow-soft: 0 0 15px hsl(0 0% 100% / 0.1), 0 0 30px hsl(0 0% 100% / 0.05);
+
+  /* ===== Tesla 布局約束 ===== */
+  --tesla-max-width-xs: 20rem;     /* 320px */
+  --tesla-max-width-sm: 24rem;     /* 384px */
+  --tesla-max-width-md: 28rem;     /* 448px */
+  --tesla-max-width-lg: 32rem;     /* 512px */
+  --tesla-max-width-xl: 36rem;     /* 576px */
+  --tesla-max-width-2xl: 42rem;    /* 672px */
+  --tesla-max-width-3xl: 48rem;    /* 768px */
+  --tesla-max-width-4xl: 56rem;    /* 896px */
+  --tesla-max-width-5xl: 64rem;    /* 1024px */
+  --tesla-max-width-6xl: 72rem;    /* 1152px */
+  --tesla-max-width-7xl: 80rem;    /* 1280px */
+  --tesla-max-width-full: 100%;
+
+  /* 最小觸控目標 (無障礙標準) */
+  --tesla-min-touch-target: var(--tesla-spacing-11); /* 44px */
+
+  /* 理想行寬 */
+  --tesla-optimal-line-length: 65ch;
+
+  /* 黃金比例 */
+  --tesla-golden-ratio: 1.618;
+}
+
+/* ===== 響應式間距系統 ===== */
+
+/* 小螢幕 (sm) - 640px+ */
+@media (min-width: 640px) {
+  :root {
+    --tesla-responsive-component: var(--tesla-component-xs);
+    --tesla-responsive-container: var(--tesla-container-xs);
+    --tesla-responsive-section: var(--tesla-section-xs);
+    --tesla-responsive-page: var(--tesla-page-xs);
+  }
+}
+
+/* 中螢幕 (md) - 768px+ */
+@media (min-width: 768px) {
+  :root {
+    --tesla-responsive-component: var(--tesla-component-sm);
+    --tesla-responsive-container: var(--tesla-container-sm);
+    --tesla-responsive-section: var(--tesla-section-sm);
+    --tesla-responsive-page: var(--tesla-page-sm);
+  }
+}
+
+/* 大螢幕 (lg) - 1024px+ */
+@media (min-width: 1024px) {
+  :root {
+    --tesla-responsive-component: var(--tesla-component-md);
+    --tesla-responsive-container: var(--tesla-container-md);
+    --tesla-responsive-section: var(--tesla-section-md);
+    --tesla-responsive-page: var(--tesla-page-md);
+  }
+}
+
+/* 超大螢幕 (xl) - 1280px+ */
+@media (min-width: 1280px) {
+  :root {
+    --tesla-responsive-component: var(--tesla-component-lg);
+    --tesla-responsive-container: var(--tesla-container-lg);
+    --tesla-responsive-section: var(--tesla-section-lg);
+    --tesla-responsive-page: var(--tesla-page-lg);
+  }
+}
+
+/* ===== Tesla 間距工具類別 ===== */
+
+/* 邊距 (Margin) 工具類別 */
+.tesla-m-0 { margin: var(--tesla-spacing-0); }
+.tesla-m-px { margin: var(--tesla-spacing-px); }
+.tesla-m-0_5 { margin: var(--tesla-spacing-0_5); }
+.tesla-m-1 { margin: var(--tesla-spacing-1); }
+.tesla-m-1_5 { margin: var(--tesla-spacing-1_5); }
+.tesla-m-2 { margin: var(--tesla-spacing-2); }
+.tesla-m-2_5 { margin: var(--tesla-spacing-2_5); }
+.tesla-m-3 { margin: var(--tesla-spacing-3); }
+.tesla-m-3_5 { margin: var(--tesla-spacing-3_5); }
+.tesla-m-4 { margin: var(--tesla-spacing-4); }
+.tesla-m-5 { margin: var(--tesla-spacing-5); }
+.tesla-m-6 { margin: var(--tesla-spacing-6); }
+.tesla-m-8 { margin: var(--tesla-spacing-8); }
+.tesla-m-10 { margin: var(--tesla-spacing-10); }
+.tesla-m-12 { margin: var(--tesla-spacing-12); }
+.tesla-m-16 { margin: var(--tesla-spacing-16); }
+.tesla-m-20 { margin: var(--tesla-spacing-20); }
+.tesla-m-24 { margin: var(--tesla-spacing-24); }
+.tesla-m-32 { margin: var(--tesla-spacing-32); }
+
+/* 垂直邊距 */
+.tesla-my-0 { margin-top: var(--tesla-spacing-0); margin-bottom: var(--tesla-spacing-0); }
+.tesla-my-1 { margin-top: var(--tesla-spacing-1); margin-bottom: var(--tesla-spacing-1); }
+.tesla-my-2 { margin-top: var(--tesla-spacing-2); margin-bottom: var(--tesla-spacing-2); }
+.tesla-my-3 { margin-top: var(--tesla-spacing-3); margin-bottom: var(--tesla-spacing-3); }
+.tesla-my-4 { margin-top: var(--tesla-spacing-4); margin-bottom: var(--tesla-spacing-4); }
+.tesla-my-6 { margin-top: var(--tesla-spacing-6); margin-bottom: var(--tesla-spacing-6); }
+.tesla-my-8 { margin-top: var(--tesla-spacing-8); margin-bottom: var(--tesla-spacing-8); }
+.tesla-my-12 { margin-top: var(--tesla-spacing-12); margin-bottom: var(--tesla-spacing-12); }
+.tesla-my-16 { margin-top: var(--tesla-spacing-16); margin-bottom: var(--tesla-spacing-16); }
+
+/* 水平邊距 */
+.tesla-mx-0 { margin-left: var(--tesla-spacing-0); margin-right: var(--tesla-spacing-0); }
+.tesla-mx-1 { margin-left: var(--tesla-spacing-1); margin-right: var(--tesla-spacing-1); }
+.tesla-mx-2 { margin-left: var(--tesla-spacing-2); margin-right: var(--tesla-spacing-2); }
+.tesla-mx-3 { margin-left: var(--tesla-spacing-3); margin-right: var(--tesla-spacing-3); }
+.tesla-mx-4 { margin-left: var(--tesla-spacing-4); margin-right: var(--tesla-spacing-4); }
+.tesla-mx-6 { margin-left: var(--tesla-spacing-6); margin-right: var(--tesla-spacing-6); }
+.tesla-mx-8 { margin-left: var(--tesla-spacing-8); margin-right: var(--tesla-spacing-8); }
+.tesla-mx-auto { margin-left: auto; margin-right: auto; }
+
+/* 內距 (Padding) 工具類別 */
+.tesla-p-0 { padding: var(--tesla-spacing-0); }
+.tesla-p-px { padding: var(--tesla-spacing-px); }
+.tesla-p-0_5 { padding: var(--tesla-spacing-0_5); }
+.tesla-p-1 { padding: var(--tesla-spacing-1); }
+.tesla-p-1_5 { padding: var(--tesla-spacing-1_5); }
+.tesla-p-2 { padding: var(--tesla-spacing-2); }
+.tesla-p-2_5 { padding: var(--tesla-spacing-2_5); }
+.tesla-p-3 { padding: var(--tesla-spacing-3); }
+.tesla-p-3_5 { padding: var(--tesla-spacing-3_5); }
+.tesla-p-4 { padding: var(--tesla-spacing-4); }
+.tesla-p-5 { padding: var(--tesla-spacing-5); }
+.tesla-p-6 { padding: var(--tesla-spacing-6); }
+.tesla-p-8 { padding: var(--tesla-spacing-8); }
+.tesla-p-10 { padding: var(--tesla-spacing-10); }
+.tesla-p-12 { padding: var(--tesla-spacing-12); }
+.tesla-p-16 { padding: var(--tesla-spacing-16); }
+.tesla-p-20 { padding: var(--tesla-spacing-20); }
+.tesla-p-24 { padding: var(--tesla-spacing-24); }
+
+/* 垂直內距 */
+.tesla-py-0 { padding-top: var(--tesla-spacing-0); padding-bottom: var(--tesla-spacing-0); }
+.tesla-py-1 { padding-top: var(--tesla-spacing-1); padding-bottom: var(--tesla-spacing-1); }
+.tesla-py-2 { padding-top: var(--tesla-spacing-2); padding-bottom: var(--tesla-spacing-2); }
+.tesla-py-3 { padding-top: var(--tesla-spacing-3); padding-bottom: var(--tesla-spacing-3); }
+.tesla-py-4 { padding-top: var(--tesla-spacing-4); padding-bottom: var(--tesla-spacing-4); }
+.tesla-py-6 { padding-top: var(--tesla-spacing-6); padding-bottom: var(--tesla-spacing-6); }
+.tesla-py-8 { padding-top: var(--tesla-spacing-8); padding-bottom: var(--tesla-spacing-8); }
+.tesla-py-12 { padding-top: var(--tesla-spacing-12); padding-bottom: var(--tesla-spacing-12); }
+.tesla-py-16 { padding-top: var(--tesla-spacing-16); padding-bottom: var(--tesla-spacing-16); }
+
+/* 水平內距 */
+.tesla-px-0 { padding-left: var(--tesla-spacing-0); padding-right: var(--tesla-spacing-0); }
+.tesla-px-1 { padding-left: var(--tesla-spacing-1); padding-right: var(--tesla-spacing-1); }
+.tesla-px-2 { padding-left: var(--tesla-spacing-2); padding-right: var(--tesla-spacing-2); }
+.tesla-px-3 { padding-left: var(--tesla-spacing-3); padding-right: var(--tesla-spacing-3); }
+.tesla-px-4 { padding-left: var(--tesla-spacing-4); padding-right: var(--tesla-spacing-4); }
+.tesla-px-6 { padding-left: var(--tesla-spacing-6); padding-right: var(--tesla-spacing-6); }
+.tesla-px-8 { padding-left: var(--tesla-spacing-8); padding-right: var(--tesla-spacing-8); }
+.tesla-px-12 { padding-left: var(--tesla-spacing-12); padding-right: var(--tesla-spacing-12); }
+.tesla-px-16 { padding-left: var(--tesla-spacing-16); padding-right: var(--tesla-spacing-16); }
+
+/* ===== Tesla 語義化間距類別 ===== */
+
+/* 組件間距 */
+.tesla-space-component-xs { gap: var(--tesla-component-xs); }
+.tesla-space-component-sm { gap: var(--tesla-component-sm); }
+.tesla-space-component-md { gap: var(--tesla-component-md); }
+.tesla-space-component-lg { gap: var(--tesla-component-lg); }
+.tesla-space-component-xl { gap: var(--tesla-component-xl); }
+
+/* 容器間距 */
+.tesla-space-container-xs { gap: var(--tesla-container-xs); }
+.tesla-space-container-sm { gap: var(--tesla-container-sm); }
+.tesla-space-container-md { gap: var(--tesla-container-md); }
+.tesla-space-container-lg { gap: var(--tesla-container-lg); }
+.tesla-space-container-xl { gap: var(--tesla-container-xl); }
+
+/* 區域間距 */
+.tesla-space-section-xs { gap: var(--tesla-section-xs); }
+.tesla-space-section-sm { gap: var(--tesla-section-sm); }
+.tesla-space-section-md { gap: var(--tesla-section-md); }
+.tesla-space-section-lg { gap: var(--tesla-section-lg); }
+.tesla-space-section-xl { gap: var(--tesla-section-xl); }
+
+/* ===== Tesla 圓角工具類別 ===== */
+.tesla-rounded-none { border-radius: var(--tesla-radius-none); }
+.tesla-rounded-sm { border-radius: var(--tesla-radius-sm); }
+.tesla-rounded { border-radius: var(--tesla-radius-default); }
+.tesla-rounded-md { border-radius: var(--tesla-radius-md); }
+.tesla-rounded-lg { border-radius: var(--tesla-radius-lg); }
+.tesla-rounded-xl { border-radius: var(--tesla-radius-xl); }
+.tesla-rounded-2xl { border-radius: var(--tesla-radius-2xl); }
+.tesla-rounded-3xl { border-radius: var(--tesla-radius-3xl); }
+.tesla-rounded-full { border-radius: var(--tesla-radius-full); }
+
+/* 個別圓角 */
+.tesla-rounded-t-none { border-top-left-radius: var(--tesla-radius-none); border-top-right-radius: var(--tesla-radius-none); }
+.tesla-rounded-t-sm { border-top-left-radius: var(--tesla-radius-sm); border-top-right-radius: var(--tesla-radius-sm); }
+.tesla-rounded-t { border-top-left-radius: var(--tesla-radius-default); border-top-right-radius: var(--tesla-radius-default); }
+.tesla-rounded-t-md { border-top-left-radius: var(--tesla-radius-md); border-top-right-radius: var(--tesla-radius-md); }
+.tesla-rounded-t-lg { border-top-left-radius: var(--tesla-radius-lg); border-top-right-radius: var(--tesla-radius-lg); }
+.tesla-rounded-t-xl { border-top-left-radius: var(--tesla-radius-xl); border-top-right-radius: var(--tesla-radius-xl); }
+
+.tesla-rounded-b-none { border-bottom-left-radius: var(--tesla-radius-none); border-bottom-right-radius: var(--tesla-radius-none); }
+.tesla-rounded-b-sm { border-bottom-left-radius: var(--tesla-radius-sm); border-bottom-right-radius: var(--tesla-radius-sm); }
+.tesla-rounded-b { border-bottom-left-radius: var(--tesla-radius-default); border-bottom-right-radius: var(--tesla-radius-default); }
+.tesla-rounded-b-md { border-bottom-left-radius: var(--tesla-radius-md); border-bottom-right-radius: var(--tesla-radius-md); }
+.tesla-rounded-b-lg { border-bottom-left-radius: var(--tesla-radius-lg); border-bottom-right-radius: var(--tesla-radius-lg); }
+.tesla-rounded-b-xl { border-bottom-left-radius: var(--tesla-radius-xl); border-bottom-right-radius: var(--tesla-radius-xl); }
+
+/* ===== Tesla 陰影工具類別 ===== */
+.tesla-shadow-none { box-shadow: var(--tesla-shadow-none); }
+.tesla-shadow-sm { box-shadow: var(--tesla-shadow-sm); }
+.tesla-shadow { box-shadow: var(--tesla-shadow-default); }
+.tesla-shadow-md { box-shadow: var(--tesla-shadow-md); }
+.tesla-shadow-lg { box-shadow: var(--tesla-shadow-lg); }
+.tesla-shadow-xl { box-shadow: var(--tesla-shadow-xl); }
+.tesla-shadow-2xl { box-shadow: var(--tesla-shadow-2xl); }
+.tesla-shadow-inner { box-shadow: var(--tesla-shadow-inner); }
+
+/* Tesla 發光陰影 */
+.tesla-shadow-glow-electric { box-shadow: var(--tesla-glow-electric); }
+.tesla-shadow-glow-success { box-shadow: var(--tesla-glow-success); }
+.tesla-shadow-glow-warning { box-shadow: var(--tesla-glow-warning); }
+.tesla-shadow-glow-error { box-shadow: var(--tesla-glow-error); }
+.tesla-shadow-glow-soft { box-shadow: var(--tesla-glow-soft); }
+
+/* ===== Tesla 佈局容器 ===== */
+
+/* Tesla 最大寬度容器 */
+.tesla-container {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--tesla-container-sm);
+  padding-right: var(--tesla-container-sm);
+}
+
+.tesla-container-xs { max-width: var(--tesla-max-width-xs); }
+.tesla-container-sm { max-width: var(--tesla-max-width-sm); }
+.tesla-container-md { max-width: var(--tesla-max-width-md); }
+.tesla-container-lg { max-width: var(--tesla-max-width-lg); }
+.tesla-container-xl { max-width: var(--tesla-max-width-xl); }
+.tesla-container-2xl { max-width: var(--tesla-max-width-2xl); }
+.tesla-container-3xl { max-width: var(--tesla-max-width-3xl); }
+.tesla-container-4xl { max-width: var(--tesla-max-width-4xl); }
+.tesla-container-5xl { max-width: var(--tesla-max-width-5xl); }
+.tesla-container-6xl { max-width: var(--tesla-max-width-6xl); }
+.tesla-container-7xl { max-width: var(--tesla-max-width-7xl); }
+.tesla-container-full { max-width: var(--tesla-max-width-full); }
+
+/* Tesla Grid 系統 */
+.tesla-grid {
+  display: grid;
+  gap: var(--tesla-container-md);
+}
+
+.tesla-grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.tesla-grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tesla-grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tesla-grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tesla-grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tesla-grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.tesla-grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+
+/* Tesla Flex 系統 */
+.tesla-flex { display: flex; }
+.tesla-flex-col { flex-direction: column; }
+.tesla-flex-row { flex-direction: row; }
+.tesla-flex-wrap { flex-wrap: wrap; }
+.tesla-flex-nowrap { flex-wrap: nowrap; }
+
+.tesla-items-start { align-items: flex-start; }
+.tesla-items-center { align-items: center; }
+.tesla-items-end { align-items: flex-end; }
+.tesla-items-stretch { align-items: stretch; }
+
+.tesla-justify-start { justify-content: flex-start; }
+.tesla-justify-center { justify-content: center; }
+.tesla-justify-end { justify-content: flex-end; }
+.tesla-justify-between { justify-content: space-between; }
+.tesla-justify-around { justify-content: space-around; }
+.tesla-justify-evenly { justify-content: space-evenly; }
+
+/* ===== 響應式工具類別 ===== */
+
+/* 小螢幕 (sm) */
+@media (min-width: 640px) {
+  .sm\:tesla-container { padding-left: var(--tesla-responsive-container); padding-right: var(--tesla-responsive-container); }
+  .sm\:tesla-grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sm\:tesla-grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* 中螢幕 (md) */
+@media (min-width: 768px) {
+  .md\:tesla-container { padding-left: var(--tesla-responsive-container); padding-right: var(--tesla-responsive-container); }
+  .md\:tesla-grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .md\:tesla-grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* 大螢幕 (lg) */
+@media (min-width: 1024px) {
+  .lg\:tesla-container { padding-left: var(--tesla-responsive-container); padding-right: var(--tesla-responsive-container); }
+  .lg\:tesla-grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lg\:tesla-grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* 超大螢幕 (xl) */
+@media (min-width: 1280px) {
+  .xl\:tesla-container { padding-left: var(--tesla-responsive-container); padding-right: var(--tesla-responsive-container); }
+  .xl\:tesla-grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .xl\:tesla-grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* ===== 無障礙和性能優化 ===== */
+
+/* 確保最小觸控目標大小 */
+.tesla-touch-target {
+  min-height: var(--tesla-min-touch-target);
+  min-width: var(--tesla-min-touch-target);
+}
+
+/* 優化布局性能 */
+.tesla-layout-optimize {
+  contain: layout;
+  will-change: auto;
+}
+
+/* 焦點管理 */
+.tesla-focus-within:focus-within {
+  outline: 2px solid hsl(var(--tesla-border-focus));
+  outline-offset: 2px;
+}
+
+/* 動畫減少偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .tesla-layout-optimize {
+    will-change: auto;
+  }
+}

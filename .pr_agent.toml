@@ -1,0 +1,218 @@
+# Tesla Dashboard PR Agent Configuration
+# 基於 AGENTS.md 的 11 個專業角色客製化配置
+# 企業級業務總監儀表板專用設置
+
+[config]
+# 基本 AI 模型配置 - 使用 Claude API
+model = "claude-3-5-sonnet-20241022"
+model_turbo = "claude-3-haiku-20240307"
+max_model_tokens = 8000
+temperature = 0.2
+verbosity_level = 1
+
+# Claude API 配置
+api_type = "anthropic"
+anthropic_api_key_env = "ANTHROPIC_API_KEY"
+
+# Tesla Dashboard 專案資訊
+project_language = "TypeScript"
+project_framework = "Next.js 14"
+project_name = "Tesla Dashboard - 企業級業務總監儀表板"
+
+# PR 處理配置
+enable_auto_approval = false
+enable_auto_feedback = true
+enable_review_labels = true
+enable_help_text = true
+persistent_comment = true
+
+[pr_description]
+# 根據 Tesla 和企業級標準自動生成 PR 描述
+enable_semantic_files_types = true
+custom_labels = [
+    "🎨 Tesla Design",
+    "💼 Business Logic", 
+    "🧪 Testing",
+    "⚡ Performance",
+    "♿ Accessibility",
+    "🚀 DevOps",
+    "📊 Analytics"
+]
+
+# Tesla Dashboard 專用 PR 描述範本
+extra_instructions = """
+分析此 PR 時，請特別關注：
+
+🚗 **Tesla 設計系統合規性**:
+- 是否使用 Tesla 色彩變數 (tesla-electric-blue, tesla-neon-green 等)
+- 是否遵循 Tesla 組件命名規範
+- 是否包含適當的 Tesla 動畫效果
+- 是否符合 Tesla 卡片樣式 (.tesla-card, .tesla-glow)
+
+💼 **企業級業務邏輯**:
+- KPI 計算邏輯是否正確
+- Notion API 整合是否安全
+- 《The Model》方法論實施是否準確
+- 8階段業務分析流程是否完整
+
+🎯 **角色專業檢查**:
+請從以下 11個專業角色角度分析變更：
+- 產品團隊成員：UI/UX 和組件品質
+- 業務顧問：業務邏輯和 KPI 正確性
+- 資料架構師：資料模型和 API 整合
+- DevOps 工程師：部署和基礎設施影響
+- QA 測試工程師：測試覆蓋和品質保證
+- UX/UI 設計師：使用者體驗和無障礙設計
+- 前端架構師：架構設計和程式碼品質
+- 產品經理：需求分析和產品策略
+- 互動設計師：Tesla 動畫和微互動
+- 視覺設計師：品牌一致性和視覺層次
+- KPI 策略分析師：指標體系和預測分析
+"""
+
+[pr_reviewer]
+# 詳細的程式碼審查配置
+require_score_review = true
+require_tests_review = true
+require_estimate_effort_to_review = true
+require_security_review = true
+
+# Tesla Dashboard 專用審查重點
+extra_instructions = """
+作為 Tesla Dashboard 的 AI 審查員，請按照以下標準進行審查：
+
+## 🎨 **Tesla 設計系統審查**
+- **視覺一致性**: 檢查是否使用正確的 Tesla 色彩變數和樣式
+- **動畫品質**: 評估 Tesla 動畫是否流暢且符合品牌標準
+- **響應式設計**: 確保在不同設備上的顯示效果
+- **無障礙支援**: 檢查 WCAG 2.1 AA 標準合規性
+
+## 💼 **業務邏輯審查**
+- **KPI 計算**: 驗證業務指標計算的準確性
+- **資料流程**: 檢查 Notion API 到前端的資料處理鏈
+- **錯誤處理**: 確保有適當的錯誤處理和用戶回饋
+- **效能影響**: 評估對儀表板載入速度的影響
+
+## 🔧 **技術品質審查**
+- **TypeScript**: 檢查型別定義的完整性和正確性
+- **組件架構**: 評估組件的可重用性和維護性
+- **測試覆蓋**: 確保新功能有對應的測試
+- **安全性**: 檢查 API 金鑰和敏感資料處理
+
+## 📊 **企業級標準**
+- **可擴展性**: 評估代碼是否支援未來擴展
+- **文檔品質**: 檢查是否有適當的註釋和文檔
+- **效能基準**: 確保符合企業級效能要求
+- **維護性**: 評估代碼的長期維護成本
+"""
+
+# 自訂審查類別
+custom_labels = [
+    "🎨 Tesla Design System",
+    "💼 Business Logic", 
+    "⚡ Performance",
+    "🔒 Security",
+    "🧪 Testing",
+    "♿ Accessibility",
+    "📖 Documentation"
+]
+
+# 重要檔案清單 - Tesla Dashboard 核心檔案
+important_files = [
+    "src/components/dashboard/",
+    "src/components/charts/",
+    "src/components/ui/tesla-*",
+    "src/lib/business-*",
+    "src/hooks/use-*",
+    "src/styles/tesla-*",
+    "CLAUDE.md",
+    "AGENTS.md"
+]
+
+[pr_code_suggestions]
+# 程式碼改善建議配置
+enable_help_text = true
+commitable_code_suggestions = false
+max_code_suggestions = 8
+
+extra_instructions = """
+提供程式碼改善建議時，請遵循 Tesla Dashboard 的最佳實踐：
+
+## 🚗 **Tesla 設計原則**
+- 建議使用 Tesla 色彩變數而非硬編碼顏色
+- 推薦適當的 Tesla 動畫效果
+- 確保組件命名符合 Tesla 規範 (如 TeslaCard, TeslaButton)
+
+## 💼 **業務邏輯優化**
+- 建議更高效的 KPI 計算方法
+- 推薦更好的錯誤處理策略
+- 建議改善 Notion API 使用方式
+
+## 🔧 **技術改善**
+- 推薦更好的 TypeScript 型別定義
+- 建議效能優化方案
+- 提供可維護性改善建議
+
+## 📊 **企業級最佳實踐**
+- 建議更好的快取策略
+- 推薦安全性改善措施
+- 建議測試覆蓋提升方案
+"""
+
+[pr_questions]
+# 互動式問答配置
+enable_help_text = true
+max_questions = 5
+
+extra_instructions = """
+在回答關於 Tesla Dashboard 的問題時，請考慮：
+
+1. **Tesla 設計系統**: 如何最好地實現 Tesla 視覺風格
+2. **業務邏輯**: 如何正確實施《The Model》方法論
+3. **技術架構**: 如何維護 Next.js 和 TypeScript 最佳實踐
+4. **企業標準**: 如何確保符合企業級品質要求
+5. **角色協作**: 如何與 11 個專業角色有效協作
+
+參考 AGENTS.md 和 CLAUDE.md 文檔提供準確的技術建議。
+"""
+
+[github]
+# GitHub 特定配置
+publish_output = true
+publish_output_progress = true
+publish_labels = true
+add_line_numbers_to_hunks = true
+
+# 自動標籤設定
+auto_approve = false
+dismiss_reviews = false
+
+[config.ai_disclaimer]
+# AI 免責聲明
+enabled = true
+text = """
+🤖 **AI 審查免責聲明**: 
+此審查由 Tesla Dashboard PR Agent 提供，基於企業級標準和 11 個專業角色的最佳實踐。
+建議僅供參考，最終決策應由專案團隊成員進行人工驗證。
+
+📋 **建議審查流程**:
+1. 查看 AI 建議和分析
+2. 根據變更類型指派適當的專業角色審查
+3. 進行 Tesla 設計系統合規性檢查
+4. 驗證業務邏輯正確性
+5. 執行相關測試並確認通過
+
+💡 **獲得更好建議**: 
+使用 `/ask [問題]` 獲得針對性建議
+使用 `/improve` 獲得程式碼改善建議
+參考 AGENTS.md 了解角色專業分工
+"""
+
+[config.enable_custom_prompts]
+# 啟用自訂提示詞
+enabled = true
+
+[litellm]
+# 語言模型配置
+use_client = true
+drop_params = true

@@ -17,8 +17,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="zh-TW" className="dark">
-      <body className={`${inter.className} dark`}>
+    <html lang="zh-TW" className="dark" suppressHydrationWarning>
+      <body className={`${inter.className} dark`} suppressHydrationWarning>
         <TeslaAccessibilityProvider>
           <div className="min-h-screen bg-background">
             <MainNav />

@@ -14,10 +14,7 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Cell,
-  FunnelChart,
-  Funnel,
-  LabelList
+  Cell
 } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -179,22 +176,47 @@ export function PipelineStagesChart({ data, loading = false, className }: Pipeli
           <CardDescription>各階段專案數量及轉化流程</CardDescription>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={400}>
-            <FunnelChart>
-              <Tooltip content={<CustomTooltip />} />
-              <Funnel
-                dataKey="value"
+          {/* Pipeline 漏斗視覺化 */}
+          <div className="h-[400px] mb-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
                 data={funnelData}
-                isAnimationActive={true}
-                animationDuration={1000}
+                layout="horizontal"
+                margin={{ top: 20, right: 30, left: 60, bottom: 5 }}
               >
-                <LabelList content={renderFunnelLabel} fill="#fff" stroke="none" />
-                {funnelData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.fill} />
-                ))}
-              </Funnel>
-            </FunnelChart>
-          </ResponsiveContainer>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(156, 163, 175, 0.2)" />
+                <XAxis 
+                  type="number" 
+                  stroke="rgba(156, 163, 175, 0.7)"
+                />
+                <YAxis 
+                  type="category" 
+                  dataKey="name" 
+                  stroke="rgba(156, 163, 175, 0.7)"
+                  width={50}
+                />
+                <Tooltip content={<CustomTooltip />} />
+                <Bar dataKey="value" radius={[0, 4, 4, 0]}>
+                  {funnelData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.fill} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          
+          {/* 簡化漏斗卡片 */}
+          <div className="space-y-2 h-[200px] overflow-y-auto">
+            {funnelData.map((stage, index) => (
+              <div key={index} className="flex items-center p-3 border rounded-lg" style={{backgroundColor: stage.fill + '20'}}>
+                <div className="flex-1">
+                  <div className="font-medium">{stage.stage}</div>
+                  <div className="text-sm text-muted-foreground">{stage.value} 個專案</div>
+                </div>
+                <Badge style={{backgroundColor: stage.fill}}>{stage.conversionRate}%</Badge>
+              </div>
+            ))}
+          </div>
         </CardContent>
       </Card>
 
@@ -205,34 +227,42 @@ export function PipelineStagesChart({ data, loading = false, className }: Pipeli
           <CardDescription>各階段健康度及轉化效率</CardDescription>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={350}>
-            <BarChart data={barData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(59, 130, 246, 0.1)" />
-              <XAxis 
-                dataKey="stage" 
-                stroke="#64748b"
-                fontSize={12}
-                angle={-45}
-                textAnchor="end"
-                height={80}
-              />
-              <YAxis stroke="#64748b" fontSize={12} />
-              <Tooltip content={<CustomTooltip />} />
-              <Bar 
-                dataKey="projectCount" 
-                radius={[4, 4, 0, 0]}
-                className="drop-shadow-lg"
+          {/* 階段詳細分析圖表 */}
+          <div className="h-[350px] mb-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={barData}
+                margin={{ top: 20, right: 30, left: 20, bottom: 60 }}
               >
-                {barData.map((entry, index) => (
-                  <Cell 
-                    key={`cell-${index}`} 
-                    fill={entry.fill}
-                    className="hover:brightness-110 transition-all duration-200"
-                  />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(156, 163, 175, 0.2)" />
+                <XAxis 
+                  dataKey="stage" 
+                  stroke="rgba(156, 163, 175, 0.7)"
+                  angle={-45}
+                  textAnchor="end"
+                  height={60}
+                />
+                <YAxis stroke="rgba(156, 163, 175, 0.7)" />
+                <Tooltip content={<CustomTooltip />} />
+                <Bar dataKey="projectCount" radius={[2, 2, 0, 0]}>
+                  {barData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.fill} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          
+          {/* 簡化統計卡片 */}
+          <div className="grid grid-cols-2 gap-4 h-[200px] overflow-y-auto">
+            {barData.map((item, index) => (
+              <div key={index} className="p-4 border rounded-lg text-center" style={{backgroundColor: item.fill + '20'}}>
+                <div className="text-2xl font-bold" style={{color: item.fill}}>{item.projectCount}</div>
+                <div className="text-sm font-medium">{item.stage}</div>
+                <div className="text-xs text-muted-foreground">個專案</div>
+              </div>
+            ))}
+          </div>
         </CardContent>
       </Card>
 
